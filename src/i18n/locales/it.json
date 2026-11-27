@@ -324,6 +324,7 @@
       "ratingLabel_many": "{{count}} Stelle",
       "ratingLabel_other": "{{count}} Stelle",
       "redo": "Ripeti",
+      "regenerateAiMasks": "Rigenera Maschere IA",
       "removeBlackWhite": "Rimuovi Bianco e Nero",
       "removeDenoise": "Rimuovi Riduzione Rumore",
       "removeLensCorrection": "Rimuovi Correzione Obiettivo",
@@ -416,6 +417,9 @@
       "pasteAdjustments_many": "Incolla Regolazioni su {{count}} Immagini",
       "pasteAdjustments_other": "Incolla Regolazioni su {{count}} Immagini",
       "physicalCopy": "Copia Fisica",
+      "regenerateAiMasks_one": "Rigenera Maschere IA",
+      "regenerateAiMasks_many": "Rigenera Maschere IA su {{count}} Immagini",
+      "regenerateAiMasks_other": "Rigenera Maschere IA su {{count}} Immagini",
       "remove": "Rimuovi",
       "removeFromAlbum_one": "Rimuovi dall'Album",
       "removeFromAlbum_many": "Rimuovi {{count}} Immagini dall'Album",
@@ -449,7 +453,9 @@
       "failedMove": "Impossibile spostare i file: {{err}}",
       "failedMoveError": "Impossibile spostare: {{err}}",
       "failedMoveInvalid": "Impossibile spostare: Gruppo di destinazione non trovato o non valido.",
-      "failedRemoveImages": "Impossibile rimuovere le immagini: {{err}}"
+      "failedRegenerateAiMasks": "Impossibile rigenerare le maschere IA: {{err}}",
+      "failedRemoveImages": "Impossibile rimuovere le immagini: {{err}}",
+      "noAiMasksToRegenerate": "Nessuna maschera IA da rigenerare"
     }
   },
   "editor": {
@@ -778,6 +784,8 @@
         "pasteComponent": "Incolla Componente",
         "pasteMask": "Incolla Maschera",
         "pasteMaskAdjustments": "Incolla Regolazioni Maschera",
+        "regenerateComponent": "Rigenera Componente",
+        "regenerateMask": "Rigenera Maschera IA",
         "rename": "Rinomina",
         "resetMaskAdjustments": "Ripristina Regolazioni Maschera",
         "showComponent": "Mostra Componente",
@@ -823,6 +831,7 @@
         "maskName_other": "Maschera {{count}}"
       },
       "rangeTitle": "Intervalli e Globale",
+      "regenerateAiMasksTooltip": "Rigenera Maschere IA",
       "resetMaskingTooltip": "Ripristina Mascheratura",
       "settings": {
         "aiModelDownloading": "Download Modello AI: ",

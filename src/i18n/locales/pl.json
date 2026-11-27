@@ -325,6 +325,7 @@
       "ratingLabel_many": "{{count}} Gwiazdek",
       "ratingLabel_other": "{{count}} Gwiazdek",
       "redo": "Ponów",
+      "regenerateAiMasks": "Wygeneruj ponownie maski AI",
       "removeBlackWhite": "Usuń konwersję czarno-białą",
       "removeDenoise": "Usuń odszumianie",
       "removeLensCorrection": "Usuń korekcję obiektywu",
@@ -430,6 +431,10 @@
       "pasteAdjustments_many": "Wklej ustawienia do {{count}} obrazów",
       "pasteAdjustments_other": "Wklej ustawienia do {{count}} obrazów",
       "physicalCopy": "Kopia fizyczna",
+      "regenerateAiMasks_one": "Wygeneruj ponownie maski AI",
+      "regenerateAiMasks_few": "Wygeneruj ponownie maski AI w {{count}} obrazach",
+      "regenerateAiMasks_many": "Wygeneruj ponownie maski AI w {{count}} obrazach",
+      "regenerateAiMasks_other": "Wygeneruj ponownie maski AI w {{count}} obrazach",
       "remove": "Usuń",
       "removeFromAlbum_one": "Usuń z albumu",
       "removeFromAlbum_few": "Usuń {{count}} obrazy z albumu",
@@ -467,7 +472,9 @@
       "failedMove": "Nie udało się przenieść plików: {{err}}",
       "failedMoveError": "Nie udało się przenieść: {{err}}",
       "failedMoveInvalid": "Nie udało się przenieść: Grupa docelowa nie znaleziona lub nieprawidłowa.",
-      "failedRemoveImages": "Nie udało się usunąć obrazów: {{err}}"
+      "failedRegenerateAiMasks": "Nie udało się ponownie wygenerować masek AI: {{err}}",
+      "failedRemoveImages": "Nie udało się usunąć obrazów: {{err}}",
+      "noAiMasksToRegenerate": "Brak masek AI do ponownego wygenerowania"
     }
   },
   "editor": {
@@ -802,6 +809,8 @@
         "pasteComponent": "Wklej komponent",
         "pasteMask": "Wklej maskę",
         "pasteMaskAdjustments": "Wklej ustawienia maski",
+        "regenerateComponent": "Wygeneruj ponownie komponent",
+        "regenerateMask": "Wygeneruj ponownie maskę AI",
         "rename": "Zmień nazwę",
         "resetMaskAdjustments": "Resetuj ustawienia maski",
         "showComponent": "Pokaż komponent",
@@ -848,6 +857,7 @@
         "maskName_other": "Maska {{count}}"
       },
       "rangeTitle": "Zakresy i globalne",
+      "regenerateAiMasksTooltip": "Wygeneruj ponownie maski AI",
       "resetMaskingTooltip": "Resetuj maskowanie",
       "settings": {
         "aiModelDownloading": "Pobieranie modelu AI: ",

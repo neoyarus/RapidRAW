@@ -1,11 +1,13 @@
 import { useCallback, useEffect } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { toast } from 'react-toastify';
+import i18n from 'i18next';
 import { useEditorStore } from '../store/useEditorStore';
 import { useProcessStore } from '../store/useProcessStore';
-import { useEditorActions } from './useEditorActions';
+import { debouncedSave, useEditorActions } from './useEditorActions';
 import { useCloudStore } from '../store/useCloudStore';
 import { Adjustments, AiPatch, MaskContainer, Coord } from '../utils/adjustments';
+import { getRegenerableAiSubMaskIds, stripAiMaskResults } from '../utils/maskUtils';
 import { SubMask } from '../types/masks';
 import { Invokes } from '../types/invokes';
 
@@ -28,6 +30,32 @@ const getTransformAdjustments = (adj: Adjustments) => ({
   lensTcaEnabled: adj.lensTcaEnabled,
   lensVignetteEnabled: adj.lensVignetteEnabled,
 });
+
+// Drops the stored results of the regenerable AI sub-masks (all of them, or only `subMaskIds`) on `paths`
+// and hands those images to the background AI job queue, which recomputes them like any missing mask.
+export const regenerateAiMasks = async (paths: Array<string>, subMaskIds?: Array<string>) => {
+  if (paths.length === 0) return;
+  const { selectedImage, adjustments, setEditor } = useEditorStore.getState();
+
+  if (selectedImage?.isReady && paths.includes(selectedImage.path)) {
+    const ids = getRegenerableAiSubMaskIds(adjustments.masks).filter((id) => !subMaskIds || subMaskIds.includes(id));
+    if (ids.length > 0) {
+      // Persist pending edits first so the job sees the current geometry, then keep the open
+      // image from saving the old results back over the ones being regenerated.
+      debouncedSave.flush();
+      setEditor((state) => ({
+        adjustments: { ...state.adjustments, masks: stripAiMaskResults(state.adjustments.masks || [], ids) },
+      }));
+    }
+  }
+
+  try {
+    const regenerated = await invoke<number>(Invokes.RegenerateAiMasks, { paths, subMaskIds: subMaskIds ?? null });
+    if (regenerated === 0) toast.info(i18n.t('contextMenus.toasts.noAiMasksToRegenerate'));
+  } catch (err) {
+    toast.error(i18n.t('contextMenus.toasts.failedRegenerateAiMasks', { err }));
+  }
+};
 
 export function useAiMasking() {
   const { setAdjustments } = useEditorActions();

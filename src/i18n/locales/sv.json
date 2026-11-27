@@ -323,6 +323,7 @@
       "ratingLabel_one": "{{count}} stjärna",
       "ratingLabel_other": "{{count}} stjärnor",
       "redo": "Gör om",
+      "regenerateAiMasks": "Generera om AI-masker",
       "removeBlackWhite": "Ta bort svartvitt",
       "removeDenoise": "Ta bort brusreducering",
       "removeLensCorrection": "Ta bort objektivkorrigering",
@@ -402,6 +403,8 @@
       "pasteAdjustments_one": "Klistra in justeringar",
       "pasteAdjustments_other": "Klistra in justeringar i {{count}} bilder",
       "physicalCopy": "Fysisk kopia",
+      "regenerateAiMasks_one": "Generera om AI-masker",
+      "regenerateAiMasks_other": "Generera om AI-masker för {{count}} bilder",
       "remove": "Ta bort",
       "removeFromAlbum_one": "Ta bort från album",
       "removeFromAlbum_other": "Ta bort {{count}} bilder från album",
@@ -431,7 +434,9 @@
       "failedMove": "Kunde inte flytta filerna: {{err}}",
       "failedMoveError": "Kunde inte flytta: {{err}}",
       "failedMoveInvalid": "Kunde inte flytta: målgruppen hittades inte eller är ogiltig.",
-      "failedRemoveImages": "Kunde inte ta bort bilderna: {{err}}"
+      "failedRegenerateAiMasks": "Kunde inte generera om AI-masker: {{err}}",
+      "failedRemoveImages": "Kunde inte ta bort bilderna: {{err}}",
+      "noAiMasksToRegenerate": "Inga AI-masker att generera om"
     }
   },
   "editor": {
@@ -754,6 +759,8 @@
         "pasteComponent": "Klistra in komponent",
         "pasteMask": "Klistra in mask",
         "pasteMaskAdjustments": "Klistra in maskjusteringar",
+        "regenerateComponent": "Generera om komponent",
+        "regenerateMask": "Generera om AI-mask",
         "rename": "Byt namn",
         "resetMaskAdjustments": "Återställ maskjusteringar",
         "showComponent": "Visa komponent",
@@ -798,6 +805,7 @@
         "maskName_other": "Mask {{count}}"
       },
       "rangeTitle": "Intervall och globalt",
+      "regenerateAiMasksTooltip": "Generera om AI-masker",
       "resetMaskingTooltip": "Återställ maskering",
       "settings": {
         "aiModelDownloading": "AI-modell hämtas: ",

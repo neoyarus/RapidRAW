@@ -31,6 +31,7 @@ import {
   Minus,
   Plus,
   PlusSquare,
+  RefreshCw,
   RotateCcw,
   Send,
   Trash2,
@@ -78,14 +79,19 @@ import {
 } from '../../../utils/adjustments';
 import { useContextMenu } from '../../../context/ContextMenuContext';
 import { OPTION_SEPARATOR, Orientation, Panel } from '../../../types/ui';
-import { createSubMask } from '../../../utils/maskUtils';
+import {
+  createSubMask,
+  getRegenerableAiSubMaskIds,
+  isAwaitingAiResult,
+  isRegenerableAiSubMask,
+} from '../../../utils/maskUtils';
 import { usePresets } from '../../../hooks/usePresets';
 import Text from '../../ui/Text';
 import { TEXT_COLOR_KEYS, TextColors, TextVariants, TextWeights } from '../../../types/typography';
 import { useEditorStore } from '../../../store/useEditorStore';
 import { useSettingsStore } from '../../../store/useSettingsStore';
 import { selectAiModelDownloadStatus, useProcessStore } from '../../../store/useProcessStore';
-import { useAiMasking } from '../../../hooks/useAiMasking';
+import { regenerateAiMasks, useAiMasking } from '../../../hooks/useAiMasking';
 import { useEditorActions } from '../../../hooks/useEditorActions';
 import { isPanelVisible, useUIStore } from '../../../store/useUIStore';
 import { useWaveformControls } from '../../../hooks/useWaveformControls';
@@ -297,10 +303,11 @@ export default function MasksPanel() {
     })),
   );
 
-  const { aiModelDownloadStatus, activeAiTasks } = useProcessStore(
+  const { aiModelDownloadStatus, activeAiTasks, aiPendingPaths } = useProcessStore(
     useShallow((state) => ({
       aiModelDownloadStatus: selectAiModelDownloadStatus(state),
       activeAiTasks: state.activeAiTasks,
+      aiPendingPaths: state.aiPendingPaths,
     })),
   );
 
@@ -384,6 +391,15 @@ export default function MasksPanel() {
 
   const activeContainer = adjustments.masks?.find((m) => m.id === activeMaskContainerId);
   const activeSubMaskData = activeContainer?.subMasks?.find((sm) => sm.id === activeMaskId);
+  const isImageAiPending = !!selectedImage && !!aiPendingPaths[selectedImage.path];
+  const canRegenerateAiMasks = !isAiFree && getRegenerableAiSubMaskIds(adjustments.masks).length > 0;
+
+  const handleRegenerateAiMasks = useCallback(
+    (subMaskIds?: Array<string>) => {
+      if (selectedImage) regenerateAiMasks([selectedImage.path], subMaskIds);
+    },
+    [selectedImage],
+  );
 
   useEffect(() => {
     if (activeMaskContainerId) {
@@ -1017,6 +1033,19 @@ export default function MasksPanel() {
             >
               <ChartArea size={18} />
             </button>
+            {!isAiFree && (
+              <button
+                className={clsx(
+                  'p-2 rounded-full transition-colors',
+                  canRegenerateAiMasks ? 'hover:bg-surface' : 'opacity-50 cursor-not-allowed text-text-secondary',
+                )}
+                onClick={() => handleRegenerateAiMasks()}
+                disabled={!canRegenerateAiMasks}
+                data-tooltip={t('editor.masks.regenerateAiMasksTooltip')}
+              >
+                <RefreshCw size={18} />
+              </button>
+            )}
             <button
               className="p-2 rounded-full hover:bg-surface transition-colors"
               onClick={handleResetAllMasks}
@@ -1149,6 +1178,8 @@ export default function MasksPanel() {
                           activeDragItem={activeDragItem}
                           activeMaskId={activeMaskId}
                           activeAiTasks={activeAiTasks}
+                          isImageAiPending={isImageAiPending}
+                          onRegenerateAiMasks={isAiFree ? null : handleRegenerateAiMasks}
                           onSelectContainer={onSelectContainer}
                           onSelectMask={onSelectMask}
                           updateSubMask={updateSubMask}
@@ -1373,6 +1404,8 @@ function ContainerRow({
   activeDragItem,
   activeMaskId,
   activeAiTasks,
+  isImageAiPending,
+  onRegenerateAiMasks,
   onSelectContainer,
   onSelectMask,
   updateSubMask,
@@ -1417,6 +1450,7 @@ function ContainerRow({
   const onContextMenu = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    const regenerableSubMaskIds = getRegenerableAiSubMaskIds([container]);
     const generatePresetSubmenu = (list: any[]): any[] =>
       list
         .map((item) => {
@@ -1477,6 +1511,15 @@ function ContainerRow({
           ? generatePresetSubmenu(presets)
           : [{ label: t('editor.masks.actions.noPresets'), disabled: true }],
       },
+      ...(onRegenerateAiMasks && regenerableSubMaskIds.length > 0
+        ? [
+            {
+              label: t('editor.masks.actions.regenerateMask'),
+              icon: RefreshCw,
+              onClick: () => onRegenerateAiMasks(regenerableSubMaskIds),
+            },
+          ]
+        : []),
       { type: OPTION_SEPARATOR },
       {
         label: t('editor.masks.actions.resetMaskAdjustments'),
@@ -1608,6 +1651,12 @@ function ContainerRow({
                   parentVisible={container.visible}
                   activeDragItem={activeDragItem}
                   activeAiTasks={activeAiTasks}
+                  isImageAiPending={isImageAiPending}
+                  handleRegenerate={
+                    onRegenerateAiMasks && isRegenerableAiSubMask(subMask)
+                      ? () => onRegenerateAiMasks([subMask.id])
+                      : null
+                  }
                   onSelect={() => {
                     onSelectContainer(container.id);
                     onSelectMask(subMask.id);
@@ -1670,6 +1719,8 @@ function SubMaskRow({
   isActive,
   parentVisible,
   activeAiTasks,
+  isImageAiPending,
+  handleRegenerate,
   onSelect,
   updateSubMask,
   handleDelete,
@@ -1704,7 +1755,7 @@ function SubMaskRow({
   const hoverTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const isDraggingContainer = activeDragItem?.type === 'Container';
-  const isAnalyzing = Boolean(activeAiTasks?.[subMask.id]);
+  const isAnalyzing = Boolean(activeAiTasks?.[subMask.id]) || (isImageAiPending && isAwaitingAiResult(subMask));
 
   const handleMouseEnter = () => {
     if (hoverTimeoutRef.current) {
@@ -1759,6 +1810,9 @@ function SubMaskRow({
         disabled: !hasCopiedSubMask,
         onClick: handlePaste,
       },
+      ...(handleRegenerate
+        ? [{ label: t('editor.masks.actions.regenerateComponent'), icon: RefreshCw, onClick: handleRegenerate }]
+        : []),
       { type: OPTION_SEPARATOR },
       { label: t('editor.masks.actions.deleteComponent'), icon: Trash2, isDestructive: true, onClick: handleDelete },
     ]);

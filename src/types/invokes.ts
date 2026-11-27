@@ -75,6 +75,7 @@ export enum Invokes {
   RenameFolder = 'rename_folder',
   PauseAiJobs = 'pause_ai_jobs',
   QueueAiJobs = 'queue_ai_jobs',
+  RegenerateAiMasks = 'regenerate_ai_masks',
   ResetAdjustmentsForPaths = 'reset_adjustments_for_paths',
   ResumeAiJobs = 'resume_ai_jobs',
   RetryFailedAiJobs = 'retry_failed_ai_jobs',

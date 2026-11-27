@@ -323,6 +323,7 @@
       "ratingLabel_one": "{{count}} Star",
       "ratingLabel_other": "{{count}} Stars",
       "redo": "Redo",
+      "regenerateAiMasks": "Regenerate AI Masks",
       "removeBlackWhite": "Remove Black & White",
       "removeDenoise": "Remove Denoise",
       "removeLensCorrection": "Remove Lens Correction",
@@ -402,6 +403,8 @@
       "pasteAdjustments_one": "Paste Adjustments",
       "pasteAdjustments_other": "Paste Adjustments to {{count}} Images",
       "physicalCopy": "Physical Copy",
+      "regenerateAiMasks_one": "Regenerate AI Masks",
+      "regenerateAiMasks_other": "Regenerate AI Masks on {{count}} Images",
       "remove": "Remove",
       "removeFromAlbum_one": "Remove from Album",
       "removeFromAlbum_other": "Remove {{count}} Images from Album",
@@ -431,7 +434,9 @@
       "failedMove": "Failed to move files: {{err}}",
       "failedMoveError": "Failed to move: {{err}}",
       "failedMoveInvalid": "Failed to move: Target group not found or invalid.",
-      "failedRemoveImages": "Failed to remove images: {{err}}"
+      "failedRegenerateAiMasks": "Failed to regenerate AI masks: {{err}}",
+      "failedRemoveImages": "Failed to remove images: {{err}}",
+      "noAiMasksToRegenerate": "No AI masks to regenerate"
     }
   },
   "editor": {
@@ -754,6 +759,8 @@
         "pasteComponent": "Paste Component",
         "pasteMask": "Paste Mask",
         "pasteMaskAdjustments": "Paste Mask Adjustments",
+        "regenerateComponent": "Regenerate Component",
+        "regenerateMask": "Regenerate AI Mask",
         "rename": "Rename",
         "resetMaskAdjustments": "Reset Mask Adjustments",
         "showComponent": "Show Component",
@@ -798,6 +805,7 @@
         "maskName_other": "Mask {{count}}"
       },
       "rangeTitle": "Ranges & Global",
+      "regenerateAiMasksTooltip": "Regenerate AI Masks",
       "resetMaskingTooltip": "Reset Masking",
       "settings": {
         "aiModelDownloading": "AI Model Downloading: ",

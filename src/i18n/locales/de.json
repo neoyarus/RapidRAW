@@ -323,6 +323,7 @@
       "ratingLabel_one": "{{count}} Stern",
       "ratingLabel_other": "{{count}} Sterne",
       "redo": "Wiederholen",
+      "regenerateAiMasks": "KI-Masken neu generieren",
       "removeBlackWhite": "Schwarzweiß entfernen",
       "removeDenoise": "Entrauschen entfernen",
       "removeLensCorrection": "Objektivkorrektur entfernen",
@@ -402,6 +403,8 @@
       "pasteAdjustments_one": "Einstellungen einfügen",
       "pasteAdjustments_other": "Einstellungen in {{count}} Bilder einfügen",
       "physicalCopy": "Physische Kopie",
+      "regenerateAiMasks_one": "KI-Masken neu generieren",
+      "regenerateAiMasks_other": "KI-Masken bei {{count}} Bildern neu generieren",
       "remove": "Entfernen",
       "removeFromAlbum_one": "Aus Album entfernen",
       "removeFromAlbum_other": "{{count}} Bilder aus Album entfernen",
@@ -431,7 +434,9 @@
       "failedMove": "Dateien verschieben fehlgeschlagen: {{err}}",
       "failedMoveError": "Verschieben fehlgeschlagen: {{err}}",
       "failedMoveInvalid": "Verschieben fehlgeschlagen: Zielgruppe nicht gefunden oder ungültig.",
-      "failedRemoveImages": "Bilder entfernen fehlgeschlagen: {{err}}"
+      "failedRegenerateAiMasks": "KI-Masken konnten nicht neu generiert werden: {{err}}",
+      "failedRemoveImages": "Bilder entfernen fehlgeschlagen: {{err}}",
+      "noAiMasksToRegenerate": "Keine KI-Masken zum Neugenerieren"
     }
   },
   "editor": {
@@ -754,6 +759,8 @@
         "pasteComponent": "Komponente einfügen",
         "pasteMask": "Maske einfügen",
         "pasteMaskAdjustments": "Maskenanpassungen einfügen",
+        "regenerateComponent": "Komponente neu generieren",
+        "regenerateMask": "KI-Maske neu generieren",
         "rename": "Umbenennen",
         "resetMaskAdjustments": "Maskenanpassungen zurücksetzen",
         "showComponent": "Komponente anzeigen",
@@ -798,6 +805,7 @@
         "maskName_other": "Maske {{count}}"
       },
       "rangeTitle": "Bereiche & Global",
+      "regenerateAiMasksTooltip": "KI-Masken neu generieren",
       "resetMaskingTooltip": "Maskierung zurücksetzen",
       "settings": {
         "aiModelDownloading": "KI-Modell wird heruntergeladen: ",

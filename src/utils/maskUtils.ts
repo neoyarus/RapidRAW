@@ -17,17 +17,52 @@ const isAiSubMask = (subMask: SubMask) => AI_MASK_TYPES.has(subMask.type);
 
 const hasAiResult = (subMask: SubMask) => !!subMask.parameters?.maskDataBase64;
 
+const SUBJECT_BOX_KEYS = ['startX', 'startY', 'endX', 'endY'];
+
+const hasSubjectBox = (parameters: SubMask['parameters']) => {
+  const coords = SUBJECT_BOX_KEYS.map((key) => parameters?.[key]);
+  return (
+    coords.every((coord) => typeof coord === 'number' && coord > -9999) &&
+    (coords[0] !== coords[2] || coords[1] !== coords[3])
+  );
+};
+
+// Mirrors `has_generation_inputs` in src-tauri/src/ai/jobs.rs.
+const hasAiMaskInputs = (subMask: SubMask) => {
+  switch (subMask.type) {
+    case Mask.AiSubject:
+      return hasSubjectBox(subMask.parameters);
+    case Mask.AiText:
+      return !!subMask.parameters?.prompt?.trim();
+    case Mask.AiFace:
+      return (subMask.parameters?.parts?.length ?? 0) > 0;
+    default:
+      return true;
+  }
+};
+
+export const isRegenerableAiSubMask = (subMask: SubMask) => isAiSubMask(subMask) && hasAiMaskInputs(subMask);
+
+export const isAwaitingAiResult = (subMask: SubMask) => isRegenerableAiSubMask(subMask) && !hasAiResult(subMask);
+
+export const getRegenerableAiSubMaskIds = (masks: Array<MaskContainer> | undefined): Array<string> =>
+  (masks || [])
+    .flatMap((container) => container.subMasks)
+    .filter(isRegenerableAiSubMask)
+    .map((subMask) => subMask.id);
+
 export const hasAiSubMasks = (masks: Array<MaskContainer> | undefined, missingResultOnly: boolean = false) =>
   !!masks?.some((container) =>
     container.subMasks.some((subMask) => isAiSubMask(subMask) && (!missingResultOnly || !hasAiResult(subMask))),
   );
 
-export const stripAiMaskResults = (masks: Array<MaskContainer>): Array<MaskContainer> =>
+export const stripAiMaskResults = (masks: Array<MaskContainer>, subMaskIds?: Array<string>): Array<MaskContainer> =>
   masks.map((container) => ({
     ...container,
     subMasks: container.subMasks.map((subMask) => {
-      if (!isAiSubMask(subMask)) return subMask;
+      if (!isAiSubMask(subMask) || (subMaskIds && !subMaskIds.includes(subMask.id))) return subMask;
       const parameters = { ...subMask.parameters, maskDataBase64: null };
+      delete parameters.mask_data_base64;
       delete parameters.aiSource;
       return { ...subMask, parameters };
     }),

@@ -690,6 +690,7 @@ pub fn run() {
             ai::jobs::resume_ai_jobs,
             ai::jobs::discard_ai_jobs,
             ai::jobs::queue_ai_jobs,
+            ai::jobs::regenerate_ai_masks,
             ai::jobs::retry_failed_ai_jobs,
             ai::commands::cancel_ai_task,
             retouch::inpainting::invoke_generative_replace_with_mask_def,

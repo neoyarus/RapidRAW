@@ -325,6 +325,7 @@
       "ratingLabel_many": "{{count}} звезд",
       "ratingLabel_other": "{{count}} звезд",
       "redo": "Повторить",
+      "regenerateAiMasks": "Пересоздать маски ИИ",
       "removeBlackWhite": "Убрать черно-белое",
       "removeDenoise": "Убрать шумоподавление",
       "removeLensCorrection": "Убрать коррекцию объектива",
@@ -430,6 +431,10 @@
       "pasteAdjustments_many": "Вставить настройки для {{count}} изображений",
       "pasteAdjustments_other": "Вставить настройки для {{count}} изображений",
       "physicalCopy": "Физическая копия",
+      "regenerateAiMasks_one": "Пересоздать маски ИИ для {{count}} изображения",
+      "regenerateAiMasks_few": "Пересоздать маски ИИ для {{count}} изображений",
+      "regenerateAiMasks_many": "Пересоздать маски ИИ для {{count}} изображений",
+      "regenerateAiMasks_other": "Пересоздать маски ИИ для {{count}} изображений",
       "remove": "Убрать",
       "removeFromAlbum_one": "Удалить {{count}} изображение из альбома",
       "removeFromAlbum_few": "Удалить {{count}} изображений из альбома",
@@ -467,7 +472,9 @@
       "failedMove": "Не удалось переместить файлы: {{err}}",
       "failedMoveError": "Не удалось переместить: {{err}}",
       "failedMoveInvalid": "Не удалось переместить: целевая группа не найдена или недействительна.",
-      "failedRemoveImages": "Не удалось удалить изображения: {{err}}"
+      "failedRegenerateAiMasks": "Не удалось пересоздать маски ИИ: {{err}}",
+      "failedRemoveImages": "Не удалось удалить изображения: {{err}}",
+      "noAiMasksToRegenerate": "Нет масок ИИ для пересоздания"
     }
   },
   "editor": {
@@ -802,6 +809,8 @@
         "pasteComponent": "Вставить компонент",
         "pasteMask": "Вставить маску",
         "pasteMaskAdjustments": "Вставить настройки маски",
+        "regenerateComponent": "Пересоздать компонент",
+        "regenerateMask": "Пересоздать маску ИИ",
         "rename": "Переименовать",
         "resetMaskAdjustments": "Сбросить настройки маски",
         "showComponent": "Показать компонент",
@@ -848,6 +857,7 @@
         "maskName_other": "Маска {{count}}"
       },
       "rangeTitle": "Диапазоны и глобальные",
+      "regenerateAiMasksTooltip": "Пересоздать маски ИИ",
       "resetMaskingTooltip": "Сбросить маскирование",
       "settings": {
         "aiModelDownloading": "Загрузка ИИ-модели: ",

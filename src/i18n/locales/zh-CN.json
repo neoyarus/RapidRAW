@@ -323,6 +323,7 @@
       "ratingLabel_one": "{{count}} 星",
       "ratingLabel_other": "{{count}} 星",
       "redo": "重做",
+      "regenerateAiMasks": "重新生成 AI 蒙版",
       "removeBlackWhite": "移除黑白",
       "removeDenoise": "移除降噪",
       "removeLensCorrection": "移除镜头校正",
@@ -402,6 +403,8 @@
       "pasteAdjustments_one": "粘贴调整",
       "pasteAdjustments_other": "粘贴调整到 {{count}} 张图像",
       "physicalCopy": "物理副本",
+      "regenerateAiMasks_one": "重新生成 AI 蒙版",
+      "regenerateAiMasks_other": "重新生成 {{count}} 张图像的 AI 蒙版",
       "remove": "移除",
       "removeFromAlbum_one": "从相册中移除",
       "removeFromAlbum_other": "从相册中移除 {{count}} 张图像",
@@ -431,7 +434,9 @@
       "failedMove": "移动文件失败：{{err}}",
       "failedMoveError": "移动失败：{{err}}",
       "failedMoveInvalid": "移动失败：未找到目标组或目标组无效。",
-      "failedRemoveImages": "移除图像失败：{{err}}"
+      "failedRegenerateAiMasks": "重新生成 AI 蒙版失败：{{err}}",
+      "failedRemoveImages": "移除图像失败：{{err}}",
+      "noAiMasksToRegenerate": "没有可重新生成的 AI 蒙版"
     }
   },
   "editor": {
@@ -751,6 +756,8 @@
         "pasteComponent": "粘贴组件",
         "pasteMask": "粘贴蒙版",
         "pasteMaskAdjustments": "粘贴蒙版调整",
+        "regenerateComponent": "重新生成组件",
+        "regenerateMask": "重新生成 AI 蒙版",
         "rename": "重命名",
         "resetMaskAdjustments": "重置蒙版调整",
         "showComponent": "显示组件",
@@ -795,6 +802,7 @@
         "maskName_other": "蒙版 {{count}}"
       },
       "rangeTitle": "范围与全局",
+      "regenerateAiMasksTooltip": "重新生成 AI 蒙版",
       "resetMaskingTooltip": "重置蒙版",
       "settings": {
         "aiModelDownloading": "AI 模型下载中：",

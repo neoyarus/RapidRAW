@@ -325,6 +325,7 @@
       "ratingLabel_many": "{{count}} žvaigždučių",
       "ratingLabel_other": "{{count}} žvaigždutė",
       "redo": "Pakartoti",
+      "regenerateAiMasks": "Pergeneruoti DI kaukes",
       "removeBlackWhite": "Pašalinti nespalvotą (J/B)",
       "removeDenoise": "Pašalinti triukšmo slopinimą",
       "removeLensCorrection": "Pašalinti objektyvo korekciją",
@@ -430,6 +431,10 @@
       "pasteAdjustments_many": "Įklijuoti koregavimus į {{count}} nuotraukų",
       "pasteAdjustments_other": "Įklijuoti koregavimus į {{count}} nuotraukų",
       "physicalCopy": "Fizinė kopija",
+      "regenerateAiMasks_one": "Pergeneruoti DI kaukes {{count}} nuotraukai",
+      "regenerateAiMasks_few": "Pergeneruoti DI kaukes {{count}} nuotraukoms",
+      "regenerateAiMasks_many": "Pergeneruoti DI kaukes {{count}} nuotraukų",
+      "regenerateAiMasks_other": "Pergeneruoti DI kaukes {{count}} nuotraukų",
       "remove": "Pašalinti",
       "removeFromAlbum_one": "Pašalinti {{count}} nuotrauką iš albumo",
       "removeFromAlbum_few": "Pašalinti {{count}} nuotraukas iš albumo",
@@ -467,7 +472,9 @@
       "failedMove": "Nepavyko perkelti failų: {{err}}",
       "failedMoveError": "Nepavyko perkelti: {{err}}",
       "failedMoveInvalid": "Nepavyko perkelti: tikslinė grupė nerasta arba netinkama.",
-      "failedRemoveImages": "Nepavyko pašalinti nuotraukų: {{err}}"
+      "failedRegenerateAiMasks": "Nepavyko pergeneruoti DI kaukių: {{err}}",
+      "failedRemoveImages": "Nepavyko pašalinti nuotraukų: {{err}}",
+      "noAiMasksToRegenerate": "Nėra DI kaukių, kurias reikėtų pergeneruoti"
     }
   },
   "editor": {
@@ -826,6 +833,8 @@
         "pasteComponent": "Įklijuoti komponentą",
         "pasteMask": "Įklijuoti kaukę",
         "pasteMaskAdjustments": "Įklijuoti kaukės koregavimus",
+        "regenerateComponent": "Pergeneruoti komponentą",
+        "regenerateMask": "Pergeneruoti DI kaukę",
         "rename": "Pervadinti",
         "resetMaskAdjustments": "Atstatyti kaukės koregavimus",
         "resetSelection": "Atstatyti pasirinkimą",
@@ -877,6 +886,7 @@
         "maskName_other": "Kaukių {{count}}"
       },
       "rangeTitle": "Spalvos ir skaistumo rėžis",
+      "regenerateAiMasksTooltip": "Pergeneruoti DI kaukes",
       "resetMaskingTooltip": "Atstatyti visas kaukes",
       "settings": {
         "aiModelDownloading": "Atsisiunčiamas DI modelis: ",

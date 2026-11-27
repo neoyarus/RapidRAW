@@ -325,6 +325,7 @@
       "ratingLabel_many": "{{count}} зірок",
       "ratingLabel_other": "{{count}} зірки",
       "redo": "Повторити",
+      "regenerateAiMasks": "Перегенерувати маски ШІ",
       "removeBlackWhite": "Прибрати чорно-біле",
       "removeDenoise": "Прибрати зменшення шуму",
       "removeLensCorrection": "Прибрати корекцію об'єктива",
@@ -430,6 +431,10 @@
       "pasteAdjustments_many": "Вставити коригування до {{count}} зображень",
       "pasteAdjustments_other": "Вставити коригування до {{count}} зображення",
       "physicalCopy": "Фізична копія",
+      "regenerateAiMasks_one": "Перегенерувати маски ШІ для {{count}} зображення",
+      "regenerateAiMasks_few": "Перегенерувати маски ШІ для {{count}} зображень",
+      "regenerateAiMasks_many": "Перегенерувати маски ШІ для {{count}} зображень",
+      "regenerateAiMasks_other": "Перегенерувати маски ШІ для {{count}} зображення",
       "remove": "Прибрати",
       "removeFromAlbum_one": "Вилучити {{count}} зображення з альбому",
       "removeFromAlbum_few": "Вилучити {{count}} зображення з альбому",
@@ -467,7 +472,9 @@
       "failedMove": "Не вдалося перемістити файли: {{err}}",
       "failedMoveError": "Не вдалося перемістити: {{err}}",
       "failedMoveInvalid": "Не вдалося перемістити: цільову групу не знайдено або вона недійсна.",
-      "failedRemoveImages": "Не вдалося вилучити зображення: {{err}}"
+      "failedRegenerateAiMasks": "Не вдалося перегенерувати маски ШІ: {{err}}",
+      "failedRemoveImages": "Не вдалося вилучити зображення: {{err}}",
+      "noAiMasksToRegenerate": "Немає масок ШІ для перегенерації"
     }
   },
   "editor": {
@@ -802,6 +809,8 @@
         "pasteComponent": "Вставити компонент",
         "pasteMask": "Вставити маску",
         "pasteMaskAdjustments": "Вставити коригування маски",
+        "regenerateComponent": "Перегенерувати компонент",
+        "regenerateMask": "Перегенерувати маску ШІ",
         "rename": "Перейменувати",
         "resetMaskAdjustments": "Скинути коригування маски",
         "showComponent": "Показати компонент",
@@ -848,6 +857,7 @@
         "maskName_other": "Маска {{count}}"
       },
       "rangeTitle": "Діапазони й загальні",
+      "regenerateAiMasksTooltip": "Перегенерувати маски ШІ",
       "resetMaskingTooltip": "Скинути маскування",
       "settings": {
         "aiModelDownloading": "Завантаження моделі ШІ: ",

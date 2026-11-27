@@ -323,6 +323,7 @@
       "ratingLabel_one": "{{count}} ster",
       "ratingLabel_other": "{{count}} sterren",
       "redo": "Opnieuw",
+      "regenerateAiMasks": "AI-maskers opnieuw genereren",
       "removeBlackWhite": "Zwart-wit verwijderen",
       "removeDenoise": "Ruisonderdrukking verwijderen",
       "removeLensCorrection": "Lenscorrectie verwijderen",
@@ -402,6 +403,8 @@
       "pasteAdjustments_one": "Aanpassingen plakken",
       "pasteAdjustments_other": "Aanpassingen plakken op {{count}} afbeeldingen",
       "physicalCopy": "Fysieke kopie",
+      "regenerateAiMasks_one": "AI-maskers opnieuw genereren",
+      "regenerateAiMasks_other": "AI-maskers opnieuw genereren voor {{count}} afbeeldingen",
       "remove": "Verwijderen",
       "removeFromAlbum_one": "Uit album verwijderen",
       "removeFromAlbum_other": "{{count}} afbeeldingen uit album verwijderen",
@@ -431,7 +434,9 @@
       "failedMove": "Bestanden verplaatsen mislukt: {{err}}",
       "failedMoveError": "Verplaatsen mislukt: {{err}}",
       "failedMoveInvalid": "Verplaatsen mislukt: doelgroep niet gevonden of ongeldig.",
-      "failedRemoveImages": "Afbeeldingen verwijderen mislukt: {{err}}"
+      "failedRegenerateAiMasks": "AI-maskers konden niet opnieuw worden gegenereerd: {{err}}",
+      "failedRemoveImages": "Afbeeldingen verwijderen mislukt: {{err}}",
+      "noAiMasksToRegenerate": "Geen AI-maskers om opnieuw te genereren"
     }
   },
   "editor": {
@@ -754,6 +759,8 @@
         "pasteComponent": "Component plakken",
         "pasteMask": "Masker plakken",
         "pasteMaskAdjustments": "Maskeraanpassingen plakken",
+        "regenerateComponent": "Component opnieuw genereren",
+        "regenerateMask": "AI-masker opnieuw genereren",
         "rename": "Hernoemen",
         "resetMaskAdjustments": "Maskeraanpassingen herstellen",
         "showComponent": "Component weergeven",
@@ -798,6 +805,7 @@
         "maskName_other": "Masker {{count}}"
       },
       "rangeTitle": "Bereiken & globaal",
+      "regenerateAiMasksTooltip": "AI-maskers opnieuw genereren",
       "resetMaskingTooltip": "Maskering herstellen",
       "settings": {
         "aiModelDownloading": "AI-model downloaden: ",
