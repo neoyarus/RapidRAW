@@ -403,8 +403,6 @@
       "pasteAdjustments_one": "Aanpassingen plakken",
       "pasteAdjustments_other": "Aanpassingen plakken op {{count}} afbeeldingen",
       "physicalCopy": "Fysieke kopie",
-      "regenerateAiMasks_one": "AI-maskers opnieuw genereren",
-      "regenerateAiMasks_other": "AI-maskers opnieuw genereren voor {{count}} afbeeldingen",
       "remove": "Verwijderen",
       "removeFromAlbum_one": "Uit album verwijderen",
       "removeFromAlbum_other": "{{count}} afbeeldingen uit album verwijderen",

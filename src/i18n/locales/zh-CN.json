@@ -403,8 +403,6 @@
       "pasteAdjustments_one": "粘贴调整",
       "pasteAdjustments_other": "粘贴调整到 {{count}} 张图像",
       "physicalCopy": "物理副本",
-      "regenerateAiMasks_one": "重新生成 AI 蒙版",
-      "regenerateAiMasks_other": "重新生成 {{count}} 张图像的 AI 蒙版",
       "remove": "移除",
       "removeFromAlbum_one": "从相册中移除",
       "removeFromAlbum_other": "从相册中移除 {{count}} 张图像",

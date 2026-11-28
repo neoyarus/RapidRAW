@@ -403,8 +403,6 @@
       "pasteAdjustments_one": "Einstellungen einfügen",
       "pasteAdjustments_other": "Einstellungen in {{count}} Bilder einfügen",
       "physicalCopy": "Physische Kopie",
-      "regenerateAiMasks_one": "KI-Masken neu generieren",
-      "regenerateAiMasks_other": "KI-Masken bei {{count}} Bildern neu generieren",
       "remove": "Entfernen",
       "removeFromAlbum_one": "Aus Album entfernen",
       "removeFromAlbum_other": "{{count}} Bilder aus Album entfernen",

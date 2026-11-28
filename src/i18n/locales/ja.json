@@ -403,8 +403,6 @@
       "pasteAdjustments_one": "補正設定を貼り付け",
       "pasteAdjustments_other": "{{count}} 枚の画像に補正設定を貼り付け",
       "physicalCopy": "実ファイルコピー",
-      "regenerateAiMasks_one": "AIマスクを再生成",
-      "regenerateAiMasks_other": "{{count}} 枚の画像のAIマスクを再生成",
       "remove": "解除",
       "removeFromAlbum_one": "アルバムから削除",
       "removeFromAlbum_other": "{{count}} 枚の画像をアルバムから削除",

@@ -798,7 +798,7 @@ export function useAppContextMenus(latestProps: UseAppContextMenusProps) {
               ? []
               : [
                   {
-                    label: t('contextMenus.thumbnail.regenerateAiMasks', { count: selectionCount }),
+                    label: t('contextMenus.editor.regenerateAiMasks'),
                     icon: RefreshCw,
                     onClick: () => regenerateAiMasks(finalSelection),
                     disabled: selectionCount === 0,

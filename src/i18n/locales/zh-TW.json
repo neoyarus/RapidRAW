@@ -403,8 +403,6 @@
       "pasteAdjustments_one": "貼上調整",
       "pasteAdjustments_other": "貼上調整到 {{count}} 張影像",
       "physicalCopy": "實體副本",
-      "regenerateAiMasks_one": "重新產生 AI 遮色片",
-      "regenerateAiMasks_other": "重新產生 {{count}} 張影像的 AI 遮色片",
       "remove": "移除",
       "removeFromAlbum_one": "從相簿中移除",
       "removeFromAlbum_other": "從相簿中移除 {{count}} 張影像",

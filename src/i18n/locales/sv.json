@@ -403,8 +403,6 @@
       "pasteAdjustments_one": "Klistra in justeringar",
       "pasteAdjustments_other": "Klistra in justeringar i {{count}} bilder",
       "physicalCopy": "Fysisk kopia",
-      "regenerateAiMasks_one": "Generera om AI-masker",
-      "regenerateAiMasks_other": "Generera om AI-masker för {{count}} bilder",
       "remove": "Ta bort",
       "removeFromAlbum_one": "Ta bort från album",
       "removeFromAlbum_other": "Ta bort {{count}} bilder från album",

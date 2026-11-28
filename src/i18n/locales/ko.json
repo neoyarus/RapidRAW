@@ -403,8 +403,6 @@
       "pasteAdjustments_one": "조정값 붙여넣기",
       "pasteAdjustments_other": "이미지 {{count}}개에 조정값 붙여넣기",
       "physicalCopy": "물리적 복사본",
-      "regenerateAiMasks_one": "AI 마스크 다시 생성",
-      "regenerateAiMasks_other": "이미지 {{count}}개의 AI 마스크 다시 생성",
       "remove": "제거",
       "removeFromAlbum_one": "앨범에서 제거",
       "removeFromAlbum_other": "앨범에서 이미지 {{count}}개 제거",

@@ -403,8 +403,6 @@
       "pasteAdjustments_one": "Paste Adjustments",
       "pasteAdjustments_other": "Paste Adjustments to {{count}} Images",
       "physicalCopy": "Physical Copy",
-      "regenerateAiMasks_one": "Regenerate AI Masks",
-      "regenerateAiMasks_other": "Regenerate AI Masks on {{count}} Images",
       "remove": "Remove",
       "removeFromAlbum_one": "Remove from Album",
       "removeFromAlbum_other": "Remove {{count}} Images from Album",
