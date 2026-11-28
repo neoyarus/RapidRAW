@@ -88,6 +88,7 @@ import {
   isAwaitingAiResult,
   isRegenerableAiSubMask,
 } from '../../../utils/maskUtils';
+import { withoutMaskFrame, withoutMaskFrames } from '../../../utils/maskFrames';
 import { usePresets } from '../../../hooks/usePresets';
 import Text from '../../ui/Text';
 import { TEXT_COLOR_KEYS, TextColors, TextVariants, TextWeights } from '../../../types/typography';
@@ -742,11 +743,11 @@ export default function MasksPanel() {
   };
 
   const copyMaskToClipboard = (container: MaskContainer) => {
-    setCopiedMask(JSON.parse(JSON.stringify(container)));
+    setCopiedMask(JSON.parse(JSON.stringify(withoutMaskFrames([container])[0])));
   };
 
   const copySubMaskToClipboard = (subMask: SubMask) => {
-    setCopiedSubMask(JSON.parse(JSON.stringify(subMask)));
+    setCopiedSubMask(JSON.parse(JSON.stringify(withoutMaskFrame(subMask))));
   };
 
   const insertMaskContainer = (container: MaskContainer, insertIndex?: number) => {

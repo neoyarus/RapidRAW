@@ -1,4 +1,5 @@
 use crate::masks::morphology::{apply_grow_and_feather, for_each_mask_row};
+use crate::masks::transform::{TransformParams, output_to_source};
 use image::{GenericImageView, GrayImage};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -56,6 +57,24 @@ fn luminance_tolerance(tolerance: f32) -> f32 {
     (tolerance * 2.55).max(1.0)
 }
 
+// The target is picked on the displayed image, so it is mapped back through the transform it
+// was picked under to find the pixel it points at.
+fn source_target(params: &ParametricMaskParameters, full_w: u32, full_h: u32) -> (i32, i32) {
+    let tf = TransformParams {
+        rotation: params.rotation,
+        flip_horizontal: params.flip_horizontal,
+        flip_vertical: params.flip_vertical,
+        orientation_steps: params.orientation_steps,
+        width: 0,
+        height: 0,
+        scale: 1.0,
+        crop_offset: (0.0, 0.0),
+    };
+    let (x, y) =
+        output_to_source(&tf, full_w, full_h)(params.target_x as f32, params.target_y as f32);
+    (x.round() as i32, y.round() as i32)
+}
+
 fn reference_pixel(
     params: &ParametricMaskParameters,
     warped: &image::DynamicImage,
@@ -64,8 +83,7 @@ fn reference_pixel(
         return params.reference;
     }
     let (full_w, full_h) = warped.dimensions();
-    let target_x = params.target_x.round() as i32;
-    let target_y = params.target_y.round() as i32;
+    let (target_x, target_y) = source_target(params, full_w, full_h);
     if target_x < 0 || target_y < 0 || target_x >= full_w as i32 || target_y >= full_h as i32 {
         return None;
     }

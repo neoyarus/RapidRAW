@@ -4,6 +4,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { SubMask, SubMaskMode } from '../types/masks';
 import type { AdjustmentLayout, AppSettings } from '../types/settings';
 import type { WhiteBalance } from './whiteBalance';
+import { withoutMaskFrames } from './maskFrames';
 import defaultAdjustments from './defaultAdjustments.json';
 import type { ParseKeys } from 'i18next';
 
@@ -1179,11 +1180,14 @@ export const withNewGroupKeys = (included: Array<string>): Array<string> => {
 
 const hasKey = (adjustments: Adjustments, key: string) => Object.prototype.hasOwnProperty.call(adjustments, key);
 
+// Mask frames belong to the image the masks were drawn on, so copies keep their on-screen position.
 export const copyableAdjustments = (source: Adjustments): Adjustments =>
   Object.fromEntries(
     COPYABLE_ADJUSTMENT_KEYS.filter((key) => hasKey(source, key)).map((key) => [
       key,
-      structuredClone(source[key as keyof Adjustments]),
+      key === 'masks'
+        ? withoutMaskFrames(structuredClone(source.masks))
+        : structuredClone(source[key as keyof Adjustments]),
     ]),
   ) as Adjustments;
 

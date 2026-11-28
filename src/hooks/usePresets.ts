@@ -6,6 +6,7 @@ import { getDefaultAdjustments } from '../utils/developDefaults';
 import { Folder } from '../types/library';
 import { Invokes } from '../types/invokes';
 import { Preset } from '../types/editor';
+import { withoutMaskFrames } from '../utils/maskFrames';
 
 export enum PresetListType {
   Folder = 'folder',
@@ -35,6 +36,10 @@ function arrayMove(array: any, from: any, to: any) {
   newArray.splice(to, 0, item);
   return newArray;
 }
+
+// Presets are applied to other images, so their masks leave this image's display frame behind.
+const presetValue = (adjustments: Adjustments, key: string) =>
+  key === 'masks' ? withoutMaskFrames(adjustments.masks || []) : adjustments[key as keyof Adjustments];
 
 export function usePresets(currentAdjustments: Adjustments) {
   const [presets, setPresets] = useState<Array<UserPreset>>([]);
@@ -84,7 +89,7 @@ export function usePresets(currentAdjustments: Adjustments) {
       if (!includeCropTransform && GEOMETRY_KEYS.includes(key)) continue;
 
       if (Object.prototype.hasOwnProperty.call(currentAdjustments, key)) {
-        const currentValue = currentAdjustments[key as keyof Adjustments];
+        const currentValue = presetValue(currentAdjustments, key);
         const defaultValue = defaults[key as keyof Adjustments];
 
         if (presetType === 'tool') {
@@ -329,7 +334,7 @@ export function usePresets(currentAdjustments: Adjustments) {
       if (!includeCropTransform && GEOMETRY_KEYS.includes(key)) continue;
 
       if (Object.prototype.hasOwnProperty.call(currentAdjustments, key)) {
-        const currentValue = currentAdjustments[key as keyof Adjustments];
+        const currentValue = presetValue(currentAdjustments, key);
 
         if (presetType === 'tool') {
           const defaultValue = defaults[key as keyof Adjustments];

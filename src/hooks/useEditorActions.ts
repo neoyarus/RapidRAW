@@ -4,7 +4,13 @@ import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
 import { TFunction } from 'i18next';
 import { SignalHigh, SignalLow, SignalMedium } from 'lucide-react';
-import { useEditorStore, debouncedSave, debouncedSetHistory, getZoomContentSize } from '../store/useEditorStore';
+import {
+  useEditorStore,
+  debouncedSave,
+  debouncedSetHistory,
+  getZoomContentSize,
+  withMasksOnImage,
+} from '../store/useEditorStore';
 import { useLibraryStore } from '../store/useLibraryStore';
 import { useSettingsStore } from '../store/useSettingsStore';
 import { adjustmentsFromMetadata, getDefaultAdjustmentsFor } from '../utils/developDefaults';
@@ -224,7 +230,10 @@ export function useEditorActions() {
       if (label) debouncedSetHistory.flush();
       setEditor((state) => {
         const prev = state.adjustments;
-        const newAdjustments = typeof value === 'function' ? value(prev) : { ...prev, ...value };
+        const newAdjustments = withMasksOnImage(
+          state,
+          typeof value === 'function' ? value(prev) : { ...prev, ...value },
+        );
         if (newAdjustments === prev) return state;
         debouncedSetHistory(newAdjustments, label);
         return {

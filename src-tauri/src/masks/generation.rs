@@ -76,6 +76,29 @@ impl MaskDefinition {
             .iter()
             .any(|sm| matches!(sm.mask_type.as_str(), "color" | "luminance" | "match-brush"))
     }
+
+    pub fn all_from_adjustments(adjustments: &Value) -> Vec<MaskDefinition> {
+        let mut definitions: Vec<MaskDefinition> = adjustments
+            .get("masks")
+            .and_then(|m| serde_json::from_value(m.clone()).ok())
+            .unwrap_or_default();
+        for definition in &mut definitions {
+            definition.follow_image_transform(adjustments);
+        }
+        definitions
+    }
+
+    // Masks are drawn with the image's current rotation, flips and orientation, whatever they
+    // were when the mask was created.
+    pub fn follow_image_transform(&mut self, adjustments: &Value) {
+        for sub_mask in &mut self.sub_masks {
+            crate::masks::frame::follow_image_transform(
+                &sub_mask.mask_type,
+                &mut sub_mask.parameters,
+                adjustments,
+            );
+        }
+    }
 }
 
 #[derive(serde::Serialize, serde::Deserialize, Debug, Clone)]
@@ -321,8 +344,11 @@ pub fn generate_mask_overlay(
         mask_def = mask_at_frame(&app_handle, &state, mask_def, orientation, frame);
     }
 
-    let parsed_mask_def: MaskDefinition = serde_json::from_value(mask_def)
+    let mut parsed_mask_def: MaskDefinition = serde_json::from_value(mask_def)
         .map_err(|e| format!("Failed to parse hydrated mask_def: {}", e))?;
+    if let Some(adjustments) = &js_adjustments {
+        parsed_mask_def.follow_image_transform(adjustments);
+    }
 
     let scaled_crop_offset = (crop_offset.0 * scale, crop_offset.1 * scale);
 
@@ -561,5 +587,50 @@ pub fn get_cached_or_generate_masks(
     GeneratedMasks {
         bitmaps,
         cache_key: combined_hasher.finish(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn sub_mask(mask_type: &str, parameters: Value) -> Value {
+        json!({ "id": mask_type, "type": mask_type, "visible": true, "mode": "additive", "parameters": parameters })
+    }
+
+    #[test]
+    fn masks_are_rendered_in_the_current_image_frame() {
+        let frame = json!({
+            "rotation": 0.0, "flipHorizontal": false, "flipVertical": false,
+            "orientationSteps": 0, "width": 600.0, "height": 400.0,
+        });
+        let legacy_color =
+            json!({ "targetX": 10.0, "targetY": 20.0, "rotation": 0.0, "orientationSteps": 0 });
+        let adjustments = json!({
+            "rotation": 0.0,
+            "flipHorizontal": true,
+            "orientationSteps": 0,
+            "masks": [{
+                "id": "mask",
+                "name": "Mask",
+                "visible": true,
+                "invert": false,
+                "adjustments": {},
+                "subMasks": [
+                    sub_mask("radial", json!({ "centerX": 100.0, "centerY": 50.0, "rotation": 0.0, "frame": frame })),
+                    sub_mask("ai-sky", json!({ "maskDataBase64": "data", "rotation": 0.0, "frame": frame })),
+                    sub_mask("color", legacy_color.clone()),
+                ],
+            }],
+        });
+
+        let definitions = MaskDefinition::all_from_adjustments(&adjustments);
+        let [radial, sky, color] = &definitions[0].sub_masks[..] else {
+            panic!("expected three sub-masks");
+        };
+        assert_eq!(radial.parameters["centerX"], json!(500.0));
+        assert_eq!(sky.parameters["flipHorizontal"], json!(true));
+        assert_eq!(color.parameters, legacy_color);
     }
 }

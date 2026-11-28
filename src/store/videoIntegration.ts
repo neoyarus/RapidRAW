@@ -16,7 +16,7 @@ import { StampContainer, Trackable, VIDEO_AI_MASKS } from '../utils/video/maskTr
 import { fileName, locateItem, mediaOf } from '../utils/video/model';
 import { lookItemName } from '../utils/video/items';
 import { fpsLabel, roundFps } from '../utils/video/time';
-import { useEditorStore } from './useEditorStore';
+import { setVideoImageCheck, useEditorStore } from './useEditorStore';
 import { useLibraryStore } from './useLibraryStore';
 import { isPanelVisible, useUIStore, type UIState } from './useUIStore';
 import {
@@ -132,6 +132,9 @@ export const useVideoFacts = (path: string | null) =>
   });
 
 export const photoEditorImage = () => (videoKind() === 'project' ? null : useEditorStore.getState().selectedImage);
+
+// Video masks are placed by their tracks and keyframes, not by the photo editor's mask frames.
+setVideoImageCheck((image) => videoKind() !== 'none' || isVideoPath(image.path));
 
 export type MetadataFile = Pick<SelectedImage, 'path' | 'exif' | 'width' | 'height' | 'thumbnailUrl'>;
 

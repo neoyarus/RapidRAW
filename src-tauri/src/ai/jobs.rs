@@ -458,8 +458,13 @@ fn strip_mask_result(params: &mut Value) {
 
 fn same_mask_inputs(a: &Value, b: &Value) -> bool {
     let (mut a, mut b) = (a.clone(), b.clone());
-    strip_mask_result(&mut a);
-    strip_mask_result(&mut b);
+    for params in [&mut a, &mut b] {
+        strip_mask_result(params);
+        // The display frame follows the image's rotation; it is not an input to the mask.
+        if let Some(params) = params.as_object_mut() {
+            params.remove("frame");
+        }
+    }
     a == b
 }
 
