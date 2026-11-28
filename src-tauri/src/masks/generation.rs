@@ -76,12 +76,18 @@ impl MaskDefinition {
     }
 
     pub fn all_from_adjustments(adjustments: &Value) -> Vec<MaskDefinition> {
+        Self::all_shown_with(adjustments, adjustments)
+    }
+
+    // The masks of an image that is rendered with the rotation, flips and orientation in
+    // `transform` rather than the ones in its adjustments.
+    pub fn all_shown_with(adjustments: &Value, transform: &Value) -> Vec<MaskDefinition> {
         let mut definitions: Vec<MaskDefinition> = adjustments
             .get("masks")
             .and_then(|m| serde_json::from_value(m.clone()).ok())
             .unwrap_or_default();
         for definition in &mut definitions {
-            definition.follow_image_transform(adjustments);
+            definition.follow_image_transform(transform);
         }
         definitions
     }
@@ -540,5 +546,52 @@ mod tests {
         assert_eq!(sky["orientationSteps"], json!(1));
         assert_eq!(sky["maskDataBase64"], json!("data"));
         assert_eq!(definitions[0].sub_masks[1].parameters, generated_at);
+    }
+
+    #[test]
+    fn unrotated_previews_draw_their_masks_unrotated() {
+        let frame = json!({
+            "rotation": -9.2,
+            "flipHorizontal": true,
+            "flipVertical": false,
+            "orientationSteps": 1,
+            "width": 600.0,
+            "height": 400.0,
+        });
+        let adjustments = json!({
+            "rotation": -9.2,
+            "flipHorizontal": true,
+            "orientationSteps": 1,
+            "masks": [{
+                "id": "mask",
+                "name": "Mask",
+                "visible": true,
+                "invert": false,
+                "adjustments": {},
+                "subMasks": [
+                    sub_mask("ai-foreground", json!({ "maskDataBase64": "data", "rotation": -0.2 })),
+                    sub_mask("radial", json!({ "centerX": 100.0, "centerY": 50.0, "rotation": 0.0, "frame": frame })),
+                ],
+            }],
+        });
+
+        let transform = crate::masks::frame::unrotated_transform(&adjustments);
+        let definitions = MaskDefinition::all_shown_with(&adjustments, &transform);
+        let foreground = &definitions[0].sub_masks[0].parameters;
+        assert_eq!(foreground["rotation"], json!(0.0));
+        assert_eq!(foreground["flipHorizontal"], json!(true));
+        assert_eq!(foreground["orientationSteps"], json!(1));
+
+        let radial = &definitions[0].sub_masks[1].parameters;
+        let shown = serde_json::from_value::<crate::masks::frame::ImageFrame>(frame).unwrap();
+        let unrotated = crate::masks::frame::ImageFrame {
+            rotation: 0.0,
+            ..shown
+        };
+        let (x, y) = unrotated.source_to_display(shown.display_to_source((100.0, 50.0)));
+        assert!((radial["centerX"].as_f64().unwrap() - x).abs() < 1e-9);
+        assert!((radial["centerY"].as_f64().unwrap() - y).abs() < 1e-9);
+        assert!((radial["rotation"].as_f64().unwrap() - 9.2).abs() < 1e-9);
+        assert_eq!(radial["frame"]["rotation"], json!(0.0));
     }
 }
