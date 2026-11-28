@@ -78,6 +78,7 @@ pub async fn generate_preset_preview(
                 crate::ai::jobs::reconcile_ai_results(
                     &mut js_adjustments,
                     &existing,
+                    &source_path,
                     &source_id,
                     false,
                 );

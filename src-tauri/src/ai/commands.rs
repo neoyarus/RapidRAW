@@ -166,9 +166,18 @@ pub fn ai_cache_key(path: &str, adjustments: &serde_json::Value) -> String {
     hasher.finalize().to_hex().to_string()
 }
 
-fn loaded_source_id(state: &tauri::State<'_, AppState>) -> Option<String> {
+fn loaded_mask_stamp(
+    state: &tauri::State<'_, AppState>,
+    js_adjustments: &serde_json::Value,
+) -> Option<String> {
     let loaded = state.original_image.lock().unwrap().clone()?;
-    crate::ai::jobs::source_id_for(&loaded.path)
+    let source_id = crate::ai::jobs::source_id_for(&loaded.path)?;
+    let source_path = crate::library::sidecars::parse_virtual_path(&loaded.path).0;
+    Some(crate::ai::jobs::mask_stamp(
+        &source_path,
+        &source_id,
+        js_adjustments,
+    ))
 }
 
 fn check_cancelled(guard: &Option<AiTaskGuard>) -> Result<(), String> {
@@ -606,7 +615,7 @@ pub async fn generate_ai_foreground_mask(
         flip_vertical,
         orientation_steps,
     };
-    let ai_source = loaded_source_id(&state);
+    let ai_source = loaded_mask_stamp(&state, &js_adjustments);
     let params = mask_command_result(
         generate_foreground_mask(&models, &warped_image, transform, ai_source.clone())
             .and_then(to_json),
@@ -652,7 +661,7 @@ pub async fn generate_ai_sky_mask(
         flip_vertical,
         orientation_steps,
     };
-    let ai_source = loaded_source_id(&state);
+    let ai_source = loaded_mask_stamp(&state, &js_adjustments);
     let params = mask_command_result(
         generate_sky_mask(
             &state.ai_state,
@@ -706,7 +715,7 @@ pub async fn generate_ai_text_mask(
         flip_vertical,
         orientation_steps,
     };
-    let ai_source = loaded_source_id(&state);
+    let ai_source = loaded_mask_stamp(&state, &js_adjustments);
     let params = mask_command_result(
         generate_text_mask(
             &state.ai_state,
@@ -761,7 +770,7 @@ pub async fn generate_ai_face_mask(
         flip_vertical,
         orientation_steps,
     };
-    let ai_source = loaded_source_id(&state);
+    let ai_source = loaded_mask_stamp(&state, &js_adjustments);
     let params = mask_command_result(
         generate_face_mask(
             &state.ai_state,
@@ -835,7 +844,7 @@ pub async fn generate_ai_depth_mask(
         &warped_image,
         params,
         transform,
-        loaded_source_id(&state),
+        loaded_mask_stamp(&state, &js_adjustments),
     )?;
     check_cancelled(&guard)?;
     Ok(params)
@@ -888,7 +897,7 @@ pub async fn generate_ai_subject_mask(
         end_point,
         skip_refinement.unwrap_or(false),
         transform,
-        loaded_source_id(&state),
+        loaded_mask_stamp(&state, &js_adjustments),
     )?;
     check_cancelled(&guard)?;
     Ok(params)
