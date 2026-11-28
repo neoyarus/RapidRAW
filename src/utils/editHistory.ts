@@ -1,4 +1,5 @@
 import { Adjustments, MaskContainer } from './adjustments';
+import { withMasksInDisplayFrame } from './maskFrames';
 
 const KEY_NAMES: Record<string, string> = {
   aiPatches: 'AI Patches',
@@ -112,17 +113,24 @@ const definedKeys = (value: object) =>
     ? Object.keys(value)
     : Object.keys(value).filter((key) => (value as Record<string, unknown>)[key] !== undefined);
 
-export const isSameValue = (a: unknown, b: unknown): boolean => {
+export const isSameValue = (a: unknown, b: unknown, tolerance = 0): boolean => {
   if (a === b) return true;
+  if (typeof a === 'number' && typeof b === 'number') return Math.abs(a - b) <= tolerance;
   if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false;
   if (Array.isArray(a) !== Array.isArray(b)) return false;
   const aKeys = definedKeys(a);
   const bKeys = definedKeys(b);
   return (
     aKeys.length === bKeys.length &&
-    aKeys.every((key) => isSameValue((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key]))
+    aKeys.every((key) =>
+      isSameValue((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key], tolerance),
+    )
   );
 };
+
+// Masks follow a rotation or flip of the image by being remapped, which is not a change of their
+// own. Repeated remaps can leave rounding noise far below a pixel.
+const MASK_GEOMETRY_TOLERANCE = 1e-6;
 
 const nestedChanges = (prefix: string, before: object | undefined, after: object): string[] => {
   const prev = (before || {}) as Record<string, unknown>;
@@ -145,10 +153,12 @@ const maskChanges = (before: MaskContainer[] = [], after: MaskContainer[] = []):
       changes.push(`Added Mask: ${name}`);
       return;
     }
-    if (isSameValue(prev, mask)) return;
+    if (isSameValue(prev, mask, MASK_GEOMETRY_TOLERANCE)) return;
 
     changes.push(...nestedChanges(name, prev.adjustments, mask.adjustments));
-    if (!isSameValue(prev.subMasks, mask.subMasks)) changes.push(`${name}: Mask Area / Brush`);
+    if (!isSameValue(prev.subMasks, mask.subMasks, MASK_GEOMETRY_TOLERANCE)) {
+      changes.push(`${name}: Mask Area / Brush`);
+    }
     if (prev.opacity !== mask.opacity) changes.push(`${name}: Opacity ${mask.opacity}`);
     if (prev.invert !== mask.invert) changes.push(`${name}: Invert ${formatValue(mask.invert)}`);
     if (prev.visible !== mask.visible) changes.push(`${name}: Visible ${formatValue(mask.visible)}`);
@@ -179,14 +189,22 @@ const cropLabel = ({ crop, aspectRatio }: Adjustments) => {
 };
 
 export function describeHistoryChange(before: Adjustments, after: Adjustments): string {
-  const changedKeys = Object.keys(after).filter((key) => !isSameValue(before[key], after[key]));
+  const { rotation, flipHorizontal, flipVertical, orientationSteps } = after;
+  const carriedMasks = withMasksInDisplayFrame(
+    { ...before, rotation, flipHorizontal, flipVertical, orientationSteps },
+    null,
+  ).masks;
+  const previous = (key: string) => (key === 'masks' ? carriedMasks : before[key]);
+  const changedKeys = Object.keys(after).filter(
+    (key) => !isSameValue(previous(key), after[key], key === 'masks' ? MASK_GEOMETRY_TOLERANCE : 0),
+  );
 
   const changes = changedKeys.flatMap((key): string[] => {
     switch (key) {
       case 'activeTools':
         return changedKeys.length === 1 ? [formatKey(key)] : [];
       case 'masks':
-        return maskChanges(before.masks, after.masks);
+        return maskChanges(carriedMasks, after.masks);
       case 'aiPatches':
         return aiPatchChanges(before.aiPatches, after.aiPatches);
       case 'crop':

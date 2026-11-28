@@ -1,5 +1,6 @@
 pub mod ai;
 pub mod face;
+pub mod frame;
 pub mod generation;
 pub mod match_brush;
 pub mod morphology;

@@ -68,21 +68,6 @@ pub struct MaskDefinition {
     pub sub_masks: Vec<SubMask>,
 }
 
-const AI_MASK_TYPES: [&str; 6] = [
-    "ai-subject",
-    "ai-foreground",
-    "ai-sky",
-    "ai-text",
-    "ai-face",
-    "ai-depth",
-];
-const IMAGE_TRANSFORM_KEYS: [&str; 4] = [
-    "rotation",
-    "flipHorizontal",
-    "flipVertical",
-    "orientationSteps",
-];
-
 impl MaskDefinition {
     pub fn requires_warped_image(&self) -> bool {
         self.sub_masks
@@ -101,20 +86,15 @@ impl MaskDefinition {
         definitions
     }
 
-    // AI results are stored in the unrotated frame of the source image, so they are placed with
-    // the image's current rotation, flips and orientation instead of the ones in effect when
-    // they were generated.
+    // Masks are drawn with the image's current rotation, flips and orientation, whatever they
+    // were when the mask was created.
     pub fn follow_image_transform(&mut self, adjustments: &Value) {
         for sub_mask in &mut self.sub_masks {
-            if !AI_MASK_TYPES.contains(&sub_mask.mask_type.as_str()) {
-                continue;
-            }
-            if let Some(params) = sub_mask.parameters.as_object_mut() {
-                for key in IMAGE_TRANSFORM_KEYS {
-                    let value = adjustments.get(key).cloned().unwrap_or(Value::Null);
-                    params.insert(key.to_string(), value);
-                }
-            }
+            crate::masks::frame::follow_image_transform(
+                &sub_mask.mask_type,
+                &mut sub_mask.parameters,
+                adjustments,
+            );
         }
     }
 }

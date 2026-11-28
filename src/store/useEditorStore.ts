@@ -1,5 +1,5 @@
 import { RefObject } from 'react';
-import { create } from 'zustand';
+import { create, StateCreator } from 'zustand';
 import debounce from 'lodash.debounce';
 import { Adjustments, INITIAL_ADJUSTMENTS, MaskContainer, CropGeometry, pickCropGeometry } from '../utils/adjustments';
 import {
@@ -18,6 +18,7 @@ import { describeHistoryChange, isSameValue } from '../utils/editHistory';
 import { HslMixerProperty } from '../utils/hslMixer';
 import { getCroppedDimensions } from '../utils/cropUtils';
 import { getDevicePixelRatio } from '../utils/displayScale';
+import { withMasksInDisplayFrame } from '../utils/maskFrames';
 
 export type CenterMarker = 'vignette' | 'centre';
 
@@ -170,7 +171,42 @@ export const canvasToolState = (activeTool: Partial<CanvasToolState> = {}): Canv
   ...activeTool,
 });
 
-export const useEditorStore = create<EditorState>((set, get) => ({
+// Masks follow the image when it is rotated or flipped: they are kept in the frame the image is
+// displayed in. Masks without a recorded frame get one once the image the adjustments belong to
+// is loaded.
+export const withMasksOnImage = (state: { selectedImage?: SelectedImage | null }, adjustments: Adjustments) => {
+  const image = state.selectedImage;
+  const size =
+    image?.isReady && image.path === historyPath && image.width > 0 && image.height > 0
+      ? { width: image.width, height: image.height }
+      : null;
+  return withMasksInDisplayFrame(adjustments, size);
+};
+
+const keepMasksInDisplayFrame = (state: EditorState, next: Partial<EditorState>): Partial<EditorState> => {
+  if (!next.adjustments && !next.selectedImage) return next;
+  const adjustments = next.adjustments ?? state.adjustments;
+  const followed = withMasksOnImage('selectedImage' in next ? next : state, adjustments);
+  if (followed === adjustments) return next;
+
+  const history = next.history ?? state.history;
+  const index = next.historyIndex ?? state.historyIndex;
+  if (history[index] !== adjustments) return { ...next, adjustments: followed };
+  const syncedHistory = [...history];
+  syncedHistory[index] = followed;
+  return { ...next, adjustments: followed, history: syncedHistory };
+};
+
+const keepingMasksInDisplayFrame =
+  (config: StateCreator<EditorState>): StateCreator<EditorState> =>
+  (set, get, api) =>
+    config(
+      (update) => set((state) => keepMasksInDisplayFrame(state, typeof update === 'function' ? update(state) : update)),
+      get,
+      api,
+    );
+
+const createEditorState: StateCreator<EditorState> = (set, get) => ({
   selectedImage: null,
   adjustments: INITIAL_ADJUSTMENTS,
   previewOverride: null,
@@ -313,7 +349,9 @@ export const useEditorStore = create<EditorState>((set, get) => ({
       return state;
     });
   },
-}));
+});
+
+export const useEditorStore = create<EditorState>()(keepingMasksInDisplayFrame(createEditorState));
 
 export const cancelCanvasTool = (): boolean => {
   const state = useEditorStore.getState();

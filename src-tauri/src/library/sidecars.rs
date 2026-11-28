@@ -181,9 +181,10 @@ pub fn save_metadata_and_update_thumbnail(
 #[tauri::command]
 pub async fn apply_adjustments_to_paths(
     paths: Vec<String>,
-    adjustments: Value,
+    mut adjustments: Value,
     app_handle: AppHandle,
 ) -> Result<(), String> {
+    crate::masks::frame::strip_mask_frames(&mut adjustments);
     let regenerates_ai = crate::ai::jobs::has_ai_results(&adjustments);
     if regenerates_ai {
         crate::ai::jobs::reserve(&paths);
