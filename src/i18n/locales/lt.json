@@ -332,6 +332,7 @@
       "ratingLabel_many": "{{count}} žvaigždučių",
       "ratingLabel_other": "{{count}} žvaigždutė",
       "redo": "Pakartoti",
+      "regenerateAiMasks": "Pergeneruoti DI kaukes",
       "removeBlackWhite": "Pašalinti nespalvotą (J/B)",
       "removeDenoise": "Pašalinti triukšmo slopinimą",
       "removeLensCorrection": "Pašalinti objektyvo korekciją",
@@ -484,7 +485,9 @@
       "failedMove": "Nepavyko perkelti failų: {{err}}",
       "failedMoveError": "Nepavyko perkelti: {{err}}",
       "failedMoveInvalid": "Nepavyko perkelti: tikslinė grupė nerasta arba netinkama.",
-      "failedRemoveImages": "Nepavyko pašalinti nuotraukų: {{err}}"
+      "failedRegenerateAiMasks": "Nepavyko pergeneruoti DI kaukių: {{err}}",
+      "failedRemoveImages": "Nepavyko pašalinti nuotraukų: {{err}}",
+      "noAiMasksToRegenerate": "Nėra DI kaukių, kurias reikėtų pergeneruoti"
     },
     "videos": {
       "copy_one": "Kopijuoti {{count}} vaizdo įrašą",
@@ -909,6 +912,8 @@
         "pasteComponent": "Įklijuoti komponentą",
         "pasteMask": "Įklijuoti kaukę",
         "pasteMaskAdjustments": "Įklijuoti kaukės koregavimus",
+        "regenerateComponent": "Pergeneruoti komponentą",
+        "regenerateMask": "Pergeneruoti DI kaukę",
         "rename": "Pervadinti",
         "resetMaskAdjustments": "Atstatyti kaukės koregavimus",
         "showComponent": "Rodyti komponentą",
@@ -957,6 +962,7 @@
         "maskName_other": "Kaukių {{count}}"
       },
       "rangeTitle": "Spalvos ir skaistumo rėžis",
+      "regenerateAiMasksTooltip": "Pergeneruoti DI kaukes",
       "resetMaskingTooltip": "Atstatyti visas kaukes",
       "settings": {
         "aiModelDownloading": "Atsisiunčiamas DI modelis: ",

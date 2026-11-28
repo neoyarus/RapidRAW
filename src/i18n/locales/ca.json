@@ -331,6 +331,7 @@
       "ratingLabel_many": "{{count}} Estrelles",
       "ratingLabel_other": "{{count}} Estrelles",
       "redo": "Refer",
+      "regenerateAiMasks": "Regenerar màscares d'IA",
       "removeBlackWhite": "Treure blanc i negre",
       "removeDenoise": "Treure reducció de soroll",
       "removeLensCorrection": "Treure correcció d'objectiu",
@@ -465,7 +466,9 @@
       "failedMove": "No s'han pogut moure els fitxers: {{err}}",
       "failedMoveError": "No s'ha pogut moure: {{err}}",
       "failedMoveInvalid": "No s'ha pogut moure: el grup de destinació no s'ha trobat o no és vàlid.",
-      "failedRemoveImages": "No s'han pogut treure les imatges: {{err}}"
+      "failedRegenerateAiMasks": "No s'han pogut regenerar les màscares d'IA: {{err}}",
+      "failedRemoveImages": "No s'han pogut treure les imatges: {{err}}",
+      "noAiMasksToRegenerate": "No hi ha màscares d'IA per regenerar"
     },
     "videos": {
       "copy_one": "Copiar vídeo",
@@ -862,6 +865,8 @@
         "pasteComponent": "Enganxar component",
         "pasteMask": "Enganxar màscara",
         "pasteMaskAdjustments": "Enganxar ajustaments de la màscara",
+        "regenerateComponent": "Regenerar component",
+        "regenerateMask": "Regenerar màscara d'IA",
         "rename": "Reanomenar",
         "resetMaskAdjustments": "Restablir ajustaments de la màscara",
         "showComponent": "Mostrar component",
@@ -909,6 +914,7 @@
         "maskName_other": "Màscara {{count}}"
       },
       "rangeTitle": "Rangs i global",
+      "regenerateAiMasksTooltip": "Regenerar màscares d'IA",
       "resetMaskingTooltip": "Restablir emmascarament",
       "settings": {
         "aiModelDownloading": "S'està baixant el model d'IA: ",

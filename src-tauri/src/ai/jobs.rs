@@ -193,14 +193,49 @@ fn is_mask_valid_for(params: &Value, source_id: &str, trust_unstamped: bool) -> 
         }
 }
 
+fn has_generation_inputs(kind: MaskKind, params: &Value) -> bool {
+    match kind {
+        MaskKind::Subject => has_subject_box(params),
+        MaskKind::Text => text_prompt(params).is_some(),
+        MaskKind::Face => !face_parts(params).is_empty(),
+        _ => true,
+    }
+}
+
 fn needs_mask_generation(kind: MaskKind, params: &Value, source_id: &str) -> bool {
-    !is_mask_valid_for(params, source_id, true)
-        && match kind {
-            MaskKind::Subject => has_subject_box(params),
-            MaskKind::Text => text_prompt(params).is_some(),
-            MaskKind::Face => !face_parts(params).is_empty(),
-            _ => true,
+    !is_mask_valid_for(params, source_id, true) && has_generation_inputs(kind, params)
+}
+
+fn is_regeneration_target(
+    kind: MaskKind,
+    sub_mask: &Value,
+    sub_mask_ids: Option<&HashSet<String>>,
+) -> bool {
+    sub_mask_ids.is_none_or(|ids| sub_mask_id(sub_mask).is_some_and(|id| ids.contains(id)))
+        && has_generation_inputs(kind, &sub_mask["parameters"])
+}
+
+fn count_regeneration_targets(
+    adjustments: &Value,
+    sub_mask_ids: Option<&HashSet<String>>,
+) -> usize {
+    ai_sub_masks(adjustments)
+        .filter(|(kind, sub_mask)| is_regeneration_target(*kind, sub_mask, sub_mask_ids))
+        .count()
+}
+
+fn strip_for_regeneration(
+    adjustments: &mut Value,
+    sub_mask_ids: Option<&HashSet<String>>,
+) -> usize {
+    let mut stripped = 0;
+    for (kind, sub_mask) in ai_sub_masks_mut(adjustments) {
+        if is_regeneration_target(kind, sub_mask, sub_mask_ids) {
+            strip_mask_result(&mut sub_mask["parameters"]);
+            stripped += 1;
         }
+    }
+    stripped
 }
 
 fn ai_sub_masks_mut(adjustments: &mut Value) -> impl Iterator<Item = (MaskKind, &mut Value)> {
@@ -1293,6 +1328,54 @@ pub async fn queue_ai_jobs(paths: Vec<String>, app_handle: AppHandle) -> Result<
 }
 
 #[tauri::command]
+pub async fn regenerate_ai_masks(
+    paths: Vec<String>,
+    sub_mask_ids: Option<Vec<String>>,
+    app_handle: AppHandle,
+) -> Result<usize, String> {
+    reserve(&paths);
+    tauri::async_runtime::spawn_blocking(move || {
+        let sub_mask_ids: Option<HashSet<String>> =
+            sub_mask_ids.map(|ids| ids.into_iter().collect());
+        let mut regenerated = 0;
+        let mut with_work = Vec::new();
+
+        for path in &paths {
+            let (source_path, sidecar_path) = parse_virtual_path(path);
+            let adjustments = crate::metadata::sidecar::load_sidecar(&sidecar_path).adjustments;
+            if !source_path.exists()
+                || count_regeneration_targets(&adjustments, sub_mask_ids.as_ref()) == 0
+            {
+                continue;
+            }
+
+            let mut stripped = 0;
+            match crate::metadata::sidecar::update_sidecar(
+                &sidecar_path,
+                &source_path,
+                |metadata| {
+                    stripped =
+                        strip_for_regeneration(&mut metadata.adjustments, sub_mask_ids.as_ref());
+                },
+            ) {
+                Ok(_) if stripped > 0 => {
+                    regenerated += stripped;
+                    with_work.push(path.clone());
+                }
+                Ok(_) => {}
+                Err(e) => log::error!("Failed to update sidecar for {}: {}", path, e),
+            }
+        }
+
+        enqueue(&app_handle, &with_work, false);
+        release(&paths);
+        regenerated
+    })
+    .await
+    .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
 pub async fn retry_failed_ai_jobs(app_handle: AppHandle) {
     let failed: Vec<String> = queue()
         .status
@@ -1301,4 +1384,112 @@ pub async fn retry_failed_ai_jobs(app_handle: AppHandle) {
         .map(|job| job.path)
         .collect();
     enqueue(&app_handle, &failed, false);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const SOURCE: &str = "source";
+
+    fn sub_mask(id: &str, mask_type: &str, parameters: Value) -> Value {
+        json!({ "id": id, "type": mask_type, "parameters": parameters })
+    }
+
+    fn generated(mut parameters: Value) -> Value {
+        parameters["maskDataBase64"] = json!("data:image/png;base64,AAAA");
+        parameters["aiSource"] = json!(SOURCE);
+        parameters["rotation"] = json!(0.0);
+        parameters
+    }
+
+    fn adjustments() -> Value {
+        json!({
+            "masks": [
+                {
+                    "name": "Mask 1",
+                    "subMasks": [
+                        sub_mask("sky", "ai-sky", generated(json!({ "grow": 0 }))),
+                        sub_mask("brush", "brush", json!({ "lines": [] })),
+                        sub_mask(
+                            "subject",
+                            "ai-subject",
+                            generated(json!({ "startX": 1.0, "startY": 2.0, "endX": 30.0, "endY": 40.0 })),
+                        ),
+                    ],
+                },
+                {
+                    "name": "Mask 2",
+                    "subMasks": [
+                        sub_mask("text", "ai-text", generated(json!({ "prompt": "dog" }))),
+                        sub_mask("empty-text", "ai-text", json!({ "prompt": " " })),
+                        sub_mask("face", "ai-face", json!({ "parts": [], "maskDataBase64": null })),
+                        sub_mask(
+                            "legacy",
+                            "ai-foreground",
+                            json!({ "mask_data_base64": "data:image/png;base64,AAAA" }),
+                        ),
+                    ],
+                },
+            ]
+        })
+    }
+
+    fn mask_jobs(adjustments: &Value) -> Vec<String> {
+        plan(adjustments, "photo.raw", SOURCE)
+            .into_iter()
+            .filter_map(|job| match job {
+                Job::Mask { sub_mask_id, .. } => Some(sub_mask_id),
+                _ => None,
+            })
+            .collect()
+    }
+
+    fn params<'a>(adjustments: &'a Value, id: &str) -> &'a Value {
+        ai_sub_masks(adjustments)
+            .find(|(_, sub_mask)| sub_mask_id(sub_mask) == Some(id))
+            .map(|(_, sub_mask)| &sub_mask["parameters"])
+            .unwrap()
+    }
+
+    #[test]
+    fn regenerating_a_photo_requeues_every_mask_that_has_inputs() {
+        let mut adjustments = adjustments();
+        assert!(mask_jobs(&adjustments).is_empty());
+        assert_eq!(count_regeneration_targets(&adjustments, None), 4);
+
+        assert_eq!(strip_for_regeneration(&mut adjustments, None), 4);
+        assert_eq!(
+            mask_jobs(&adjustments),
+            ["sky", "subject", "text", "legacy"]
+        );
+
+        let subject = params(&adjustments, "subject");
+        assert!(subject.get("maskDataBase64").is_none());
+        assert!(subject.get("aiSource").is_none());
+        assert_eq!(subject["startX"], json!(1.0));
+        assert!(
+            params(&adjustments, "legacy")
+                .get("mask_data_base64")
+                .is_none()
+        );
+        assert_eq!(
+            params(&adjustments, "empty-text"),
+            &json!({ "prompt": " " })
+        );
+    }
+
+    #[test]
+    fn regenerating_selected_sub_masks_leaves_the_others_untouched() {
+        let mut adjustments = adjustments();
+        let ids: HashSet<String> = ["text", "brush", "empty-text"].map(String::from).into();
+
+        assert_eq!(count_regeneration_targets(&adjustments, Some(&ids)), 1);
+        assert_eq!(strip_for_regeneration(&mut adjustments, Some(&ids)), 1);
+        assert_eq!(mask_jobs(&adjustments), ["text"]);
+        assert_eq!(
+            params(&adjustments, "sky")["maskDataBase64"],
+            json!("data:image/png;base64,AAAA")
+        );
+    }
 }

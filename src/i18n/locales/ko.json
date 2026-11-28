@@ -330,6 +330,7 @@
       "ratingLabel_one": "{{count}}점",
       "ratingLabel_other": "{{count}}점",
       "redo": "다시 실행",
+      "regenerateAiMasks": "AI 마스크 다시 생성",
       "removeBlackWhite": "흑백 해제",
       "removeDenoise": "노이즈 제거 해제",
       "removeLensCorrection": "렌즈 보정 해제",
@@ -446,7 +447,9 @@
       "failedMove": "파일을 이동하지 못했습니다: {{err}}",
       "failedMoveError": "이동하지 못했습니다: {{err}}",
       "failedMoveInvalid": "이동하지 못했습니다: 대상 그룹을 찾을 수 없거나 유효하지 않습니다.",
-      "failedRemoveImages": "이미지를 제거하지 못했습니다: {{err}}"
+      "failedRegenerateAiMasks": "AI 마스크를 다시 생성하지 못했습니다: {{err}}",
+      "failedRemoveImages": "이미지를 제거하지 못했습니다: {{err}}",
+      "noAiMasksToRegenerate": "다시 생성할 AI 마스크가 없습니다"
     },
     "videos": {
       "copy_one": "동영상 복사",
@@ -815,6 +818,8 @@
         "pasteComponent": "구성 요소 붙여넣기",
         "pasteMask": "마스크 붙여넣기",
         "pasteMaskAdjustments": "마스크 조정값 붙여넣기",
+        "regenerateComponent": "구성 요소 다시 생성",
+        "regenerateMask": "AI 마스크 다시 생성",
         "rename": "이름 변경",
         "resetMaskAdjustments": "마스크 조정값 초기화",
         "showComponent": "구성 요소 표시",
@@ -861,6 +866,7 @@
         "maskName_other": "마스크 {{count}}"
       },
       "rangeTitle": "범위 및 글로벌",
+      "regenerateAiMasksTooltip": "AI 마스크 다시 생성",
       "resetMaskingTooltip": "마스킹 초기화",
       "settings": {
         "aiModelDownloading": "AI 모델 다운로드 중: ",

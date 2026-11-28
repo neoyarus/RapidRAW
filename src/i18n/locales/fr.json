@@ -331,6 +331,7 @@
       "ratingLabel_many": "{{count}} Étoiles",
       "ratingLabel_other": "{{count}} Étoiles",
       "redo": "Rétablir",
+      "regenerateAiMasks": "Régénérer les masques IA",
       "removeBlackWhite": "Retirer le noir et blanc",
       "removeDenoise": "Retirer le débruitage",
       "removeLensCorrection": "Retirer la correction d'objectif",
@@ -465,7 +466,9 @@
       "failedMove": "Échec du déplacement des fichiers : {{err}}",
       "failedMoveError": "Échec du déplacement : {{err}}",
       "failedMoveInvalid": "Échec du déplacement : Groupe cible introuvable ou invalide.",
-      "failedRemoveImages": "Échec de la suppression des images : {{err}}"
+      "failedRegenerateAiMasks": "Échec de la régénération des masques IA : {{err}}",
+      "failedRemoveImages": "Échec de la suppression des images : {{err}}",
+      "noAiMasksToRegenerate": "Aucun masque IA à régénérer"
     },
     "videos": {
       "copy_one": "Copier la vidéo",
@@ -862,6 +865,8 @@
         "pasteComponent": "Coller le composant",
         "pasteMask": "Coller le masque",
         "pasteMaskAdjustments": "Coller les ajustements du masque",
+        "regenerateComponent": "Régénérer le composant",
+        "regenerateMask": "Régénérer le masque IA",
         "rename": "Renommer",
         "resetMaskAdjustments": "Réinitialiser les ajustements du masque",
         "showComponent": "Afficher le composant",
@@ -909,6 +914,7 @@
         "maskName_other": "Masques {{count}}"
       },
       "rangeTitle": "Plages & Global",
+      "regenerateAiMasksTooltip": "Régénérer les masques IA",
       "resetMaskingTooltip": "Réinitialiser le masquage",
       "settings": {
         "aiModelDownloading": "Téléchargement du modèle IA : ",

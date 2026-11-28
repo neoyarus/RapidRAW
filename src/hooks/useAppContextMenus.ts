@@ -112,6 +112,8 @@ import {
   useEditorActions,
 } from './useEditorActions';
 import { useLibraryActions } from './useLibraryActions';
+import { regenerateAiMasks } from './useAiMasking';
+import { getRegenerableAiSubMaskIds } from '../utils/maskUtils';
 import { transferFiles } from './useFileOperations';
 import { globalImageCache } from '../utils/ImageLRUCache';
 import { immichAlbumOf, isImmichAlbumId, isImmichPath, removeFromImmichAlbum } from '../utils/immichApi';
@@ -518,6 +520,17 @@ export function useAppContextMenus(latestProps: UseAppContextMenusProps) {
               disabled: !selectedImage?.isReady,
               shortcut: 'auto_straighten',
             },
+            ...(appSettings?.aiProvider === 'ai-free'
+              ? []
+              : [
+                  {
+                    photoOnly: true,
+                    label: t('contextMenus.editor.regenerateAiMasks'),
+                    icon: RefreshCw,
+                    onClick: () => regenerateAiMasks([selectedImage.path]),
+                    disabled: !selectedImage?.isReady || getRegenerableAiSubMaskIds(adjustments.masks).length === 0,
+                  },
+                ]),
             { type: OPTION_SEPARATOR },
             {
               photoOnly: true,
@@ -990,6 +1003,17 @@ export function useAppContextMenus(latestProps: UseAppContextMenusProps) {
               icon: ScanLine,
               onClick: () => handleAutoStraightenPaths(finalSelection),
             },
+            ...(appSettings?.aiProvider === 'ai-free'
+              ? []
+              : [
+                  {
+                    photoOnly: true,
+                    label: t('contextMenus.editor.regenerateAiMasks'),
+                    icon: RefreshCw,
+                    onClick: () => regenerateAiMasks(finalSelection),
+                    disabled: selectionCount === 0,
+                  },
+                ]),
             {
               photoOnly: true,
               label: cullLabel,

@@ -330,6 +330,7 @@
       "ratingLabel_one": "{{count}} 星",
       "ratingLabel_other": "{{count}} 星",
       "redo": "重做",
+      "regenerateAiMasks": "重新產生 AI 遮色片",
       "removeBlackWhite": "移除黑白",
       "removeDenoise": "移除降噪",
       "removeLensCorrection": "移除鏡頭校正",
@@ -446,7 +447,9 @@
       "failedMove": "移動檔案失敗：{{err}}",
       "failedMoveError": "移動失敗：{{err}}",
       "failedMoveInvalid": "移動失敗：未找到目標組或目標組無效。",
-      "failedRemoveImages": "移除影像失敗：{{err}}"
+      "failedRegenerateAiMasks": "重新產生 AI 遮色片失敗：{{err}}",
+      "failedRemoveImages": "移除影像失敗：{{err}}",
+      "noAiMasksToRegenerate": "沒有可重新產生的 AI 遮色片"
     },
     "videos": {
       "copy_one": "複製影片",
@@ -815,6 +818,8 @@
         "pasteComponent": "貼上元件",
         "pasteMask": "貼上遮色片",
         "pasteMaskAdjustments": "貼上遮色片調整",
+        "regenerateComponent": "重新產生元件",
+        "regenerateMask": "重新產生 AI 遮色片",
         "rename": "重新命名",
         "resetMaskAdjustments": "重置遮色片調整",
         "showComponent": "顯示元件",
@@ -861,6 +866,7 @@
         "maskName_other": "遮色片 {{count}}"
       },
       "rangeTitle": "範圍與全域",
+      "regenerateAiMasksTooltip": "重新產生 AI 遮色片",
       "resetMaskingTooltip": "重置遮色片",
       "settings": {
         "aiModelDownloading": "AI 模型下載中：",

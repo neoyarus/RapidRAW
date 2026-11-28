@@ -331,6 +331,7 @@
       "ratingLabel_many": "{{count}} Estrelas",
       "ratingLabel_other": "{{count}} Estrelas",
       "redo": "Refazer",
+      "regenerateAiMasks": "Regenerar Máscaras de IA",
       "removeBlackWhite": "Remover Preto e Branco",
       "removeDenoise": "Remover Redução de Ruído",
       "removeLensCorrection": "Remover Correção de Lente",
@@ -465,7 +466,9 @@
       "failedMove": "Falha ao mover arquivos: {{err}}",
       "failedMoveError": "Falha ao mover: {{err}}",
       "failedMoveInvalid": "Falha ao mover: Grupo de destino não encontrado ou inválido.",
-      "failedRemoveImages": "Falha ao remover imagens: {{err}}"
+      "failedRegenerateAiMasks": "Falha ao regenerar as máscaras de IA: {{err}}",
+      "failedRemoveImages": "Falha ao remover imagens: {{err}}",
+      "noAiMasksToRegenerate": "Nenhuma máscara de IA para regenerar"
     },
     "videos": {
       "copy_one": "Copiar vídeo",
@@ -862,6 +865,8 @@
         "pasteComponent": "Colar Componente",
         "pasteMask": "Colar Máscara",
         "pasteMaskAdjustments": "Colar Ajustes da Máscara",
+        "regenerateComponent": "Regenerar Componente",
+        "regenerateMask": "Regenerar Máscara de IA",
         "rename": "Renomear",
         "resetMaskAdjustments": "Redefinir Ajustes da Máscara",
         "showComponent": "Mostrar Componente",
@@ -909,6 +914,7 @@
         "maskName_other": "Máscara {{count}}"
       },
       "rangeTitle": "Intervalos e Global",
+      "regenerateAiMasksTooltip": "Regenerar Máscaras de IA",
       "resetMaskingTooltip": "Redefinir Mascaramento",
       "settings": {
         "aiModelDownloading": "Baixando Modelo de IA: ",

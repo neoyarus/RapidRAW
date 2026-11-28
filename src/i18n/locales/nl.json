@@ -330,6 +330,7 @@
       "ratingLabel_one": "{{count}} ster",
       "ratingLabel_other": "{{count}} sterren",
       "redo": "Opnieuw",
+      "regenerateAiMasks": "AI-maskers opnieuw genereren",
       "removeBlackWhite": "Zwart-wit verwijderen",
       "removeDenoise": "Ruisonderdrukking verwijderen",
       "removeLensCorrection": "Lenscorrectie verwijderen",
@@ -446,7 +447,9 @@
       "failedMove": "Bestanden verplaatsen mislukt: {{err}}",
       "failedMoveError": "Verplaatsen mislukt: {{err}}",
       "failedMoveInvalid": "Verplaatsen mislukt: doelgroep niet gevonden of ongeldig.",
-      "failedRemoveImages": "Afbeeldingen verwijderen mislukt: {{err}}"
+      "failedRegenerateAiMasks": "AI-maskers konden niet opnieuw worden gegenereerd: {{err}}",
+      "failedRemoveImages": "Afbeeldingen verwijderen mislukt: {{err}}",
+      "noAiMasksToRegenerate": "Geen AI-maskers om opnieuw te genereren"
     },
     "videos": {
       "copy_one": "Video kopiëren",
@@ -815,6 +818,8 @@
         "pasteComponent": "Component plakken",
         "pasteMask": "Masker plakken",
         "pasteMaskAdjustments": "Maskeraanpassingen plakken",
+        "regenerateComponent": "Component opnieuw genereren",
+        "regenerateMask": "AI-masker opnieuw genereren",
         "rename": "Hernoemen",
         "resetMaskAdjustments": "Maskeraanpassingen herstellen",
         "showComponent": "Component weergeven",
@@ -861,6 +866,7 @@
         "maskName_other": "Masker {{count}}"
       },
       "rangeTitle": "Bereiken & globaal",
+      "regenerateAiMasksTooltip": "AI-maskers opnieuw genereren",
       "resetMaskingTooltip": "Maskering herstellen",
       "settings": {
         "aiModelDownloading": "AI-model downloaden: ",

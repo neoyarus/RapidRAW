@@ -331,6 +331,7 @@
       "ratingLabel_many": "{{count}} Stelle",
       "ratingLabel_other": "{{count}} Stelle",
       "redo": "Ripeti",
+      "regenerateAiMasks": "Rigenera Maschere IA",
       "removeBlackWhite": "Rimuovi Bianco e Nero",
       "removeDenoise": "Rimuovi Riduzione Rumore",
       "removeLensCorrection": "Rimuovi Correzione Obiettivo",
@@ -465,7 +466,9 @@
       "failedMove": "Impossibile spostare i file: {{err}}",
       "failedMoveError": "Impossibile spostare: {{err}}",
       "failedMoveInvalid": "Impossibile spostare: Gruppo di destinazione non trovato o non valido.",
-      "failedRemoveImages": "Impossibile rimuovere le immagini: {{err}}"
+      "failedRegenerateAiMasks": "Impossibile rigenerare le maschere IA: {{err}}",
+      "failedRemoveImages": "Impossibile rimuovere le immagini: {{err}}",
+      "noAiMasksToRegenerate": "Nessuna maschera IA da rigenerare"
     },
     "videos": {
       "copy_one": "Copia video",
@@ -862,6 +865,8 @@
         "pasteComponent": "Incolla Componente",
         "pasteMask": "Incolla Maschera",
         "pasteMaskAdjustments": "Incolla Regolazioni Maschera",
+        "regenerateComponent": "Rigenera Componente",
+        "regenerateMask": "Rigenera Maschera IA",
         "rename": "Rinomina",
         "resetMaskAdjustments": "Ripristina Regolazioni Maschera",
         "showComponent": "Mostra Componente",
@@ -909,6 +914,7 @@
         "maskName_other": "Maschera {{count}}"
       },
       "rangeTitle": "Intervalli e Globale",
+      "regenerateAiMasksTooltip": "Rigenera Maschere IA",
       "resetMaskingTooltip": "Ripristina Mascheratura",
       "settings": {
         "aiModelDownloading": "Download Modello AI: ",

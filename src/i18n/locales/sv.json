@@ -330,6 +330,7 @@
       "ratingLabel_one": "{{count}} stjärna",
       "ratingLabel_other": "{{count}} stjärnor",
       "redo": "Gör om",
+      "regenerateAiMasks": "Generera om AI-masker",
       "removeBlackWhite": "Ta bort svartvitt",
       "removeDenoise": "Ta bort brusreducering",
       "removeLensCorrection": "Ta bort objektivkorrigering",
@@ -446,7 +447,9 @@
       "failedMove": "Kunde inte flytta filerna: {{err}}",
       "failedMoveError": "Kunde inte flytta: {{err}}",
       "failedMoveInvalid": "Kunde inte flytta: målgruppen hittades inte eller är ogiltig.",
-      "failedRemoveImages": "Kunde inte ta bort bilderna: {{err}}"
+      "failedRegenerateAiMasks": "Kunde inte generera om AI-masker: {{err}}",
+      "failedRemoveImages": "Kunde inte ta bort bilderna: {{err}}",
+      "noAiMasksToRegenerate": "Inga AI-masker att generera om"
     },
     "videos": {
       "copy_one": "Kopiera video",
@@ -815,6 +818,8 @@
         "pasteComponent": "Klistra in komponent",
         "pasteMask": "Klistra in mask",
         "pasteMaskAdjustments": "Klistra in maskjusteringar",
+        "regenerateComponent": "Generera om komponent",
+        "regenerateMask": "Generera om AI-mask",
         "rename": "Byt namn",
         "resetMaskAdjustments": "Återställ maskjusteringar",
         "showComponent": "Visa komponent",
@@ -861,6 +866,7 @@
         "maskName_other": "Mask {{count}}"
       },
       "rangeTitle": "Intervall och globalt",
+      "regenerateAiMasksTooltip": "Generera om AI-masker",
       "resetMaskingTooltip": "Återställ maskering",
       "settings": {
         "aiModelDownloading": "AI-modell hämtas: ",

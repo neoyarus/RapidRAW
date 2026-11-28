@@ -332,6 +332,7 @@
       "ratingLabel_many": "{{count}} hvězdičky",
       "ratingLabel_other": "{{count}} hvězdiček",
       "redo": "Znovu",
+      "regenerateAiMasks": "Znovu vygenerovat masky AI",
       "removeBlackWhite": "Odebrat černobílou",
       "removeDenoise": "Odebrat odšumění",
       "removeLensCorrection": "Odebrat korekci objektivu",
@@ -484,7 +485,9 @@
       "failedMove": "Nepodařilo se přesunout soubory: {{err}}",
       "failedMoveError": "Přesun se nezdařil: {{err}}",
       "failedMoveInvalid": "Přesun se nezdařil: Cílová skupina nebyla nalezena nebo je neplatná.",
-      "failedRemoveImages": "Nepodařilo se odstranit snímky: {{err}}"
+      "failedRegenerateAiMasks": "Masky AI se nepodařilo znovu vygenerovat: {{err}}",
+      "failedRemoveImages": "Nepodařilo se odstranit snímky: {{err}}",
+      "noAiMasksToRegenerate": "Žádné masky AI k opětovnému vygenerování"
     },
     "videos": {
       "copy_one": "Kopírovat video",
@@ -909,6 +912,8 @@
         "pasteComponent": "Vložit komponentu",
         "pasteMask": "Vložit masku",
         "pasteMaskAdjustments": "Vložit úpravy masky",
+        "regenerateComponent": "Znovu vygenerovat komponentu",
+        "regenerateMask": "Znovu vygenerovat masku AI",
         "rename": "Přejmenovat",
         "resetMaskAdjustments": "Resetovat nastavení masky",
         "showComponent": "Zobrazit komponentu",
@@ -957,6 +962,7 @@
         "maskName_other": "Maska {{count}}"
       },
       "rangeTitle": "Rozsahy a globální",
+      "regenerateAiMasksTooltip": "Znovu vygenerovat masky AI",
       "resetMaskingTooltip": "Resetovat maskování",
       "settings": {
         "aiModelDownloading": "Stažení modelu AI: ",
