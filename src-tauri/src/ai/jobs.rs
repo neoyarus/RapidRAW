@@ -185,11 +185,119 @@ fn has_subject_box(params: &Value) -> bool {
     coords.len() == 4 && coords.iter().all(|c| *c > -9999.0) && coords[..2] != coords[2..]
 }
 
-fn is_mask_valid_for(params: &Value, source_id: &str, trust_unstamped: bool) -> bool {
+fn hash_canonical(value: &Value, hasher: &mut blake3::Hasher) {
+    match value {
+        Value::Null => {
+            hasher.update(b"n");
+        }
+        Value::Bool(b) => {
+            hasher.update(if *b { b"t" } else { b"f" });
+        }
+        Value::Number(n) => {
+            let n = n.as_f64().unwrap_or_default();
+            let n = if n == 0.0 { 0.0 } else { n };
+            hasher.update(b"#").update(&n.to_le_bytes());
+        }
+        Value::String(s) => {
+            hasher
+                .update(b"s")
+                .update(&(s.len() as u64).to_le_bytes())
+                .update(s.as_bytes());
+        }
+        Value::Array(items) => {
+            hasher
+                .update(b"[")
+                .update(&(items.len() as u64).to_le_bytes());
+            items.iter().for_each(|item| hash_canonical(item, hasher));
+        }
+        Value::Object(map) => {
+            let mut keys: Vec<&String> = map.keys().collect();
+            keys.sort();
+            hasher
+                .update(b"{")
+                .update(&(keys.len() as u64).to_le_bytes());
+            for key in keys {
+                hasher
+                    .update(&(key.len() as u64).to_le_bytes())
+                    .update(key.as_bytes());
+                hash_canonical(&map[key], hasher);
+            }
+        }
+    }
+}
+
+// The lens and perspective settings that shape the image the AI masks are generated on.
+// Keys missing from `adjustments` are taken from `fallback`, so a pasted partial set of
+// adjustments resolves to the geometry it ends up with on the target image.
+fn geometry_fingerprint(adjustments: &Value, fallback: &Value) -> String {
+    let mut hasher = blake3::Hasher::new();
+    for key in GEOMETRY_KEYS {
+        hasher.update(key.as_bytes());
+        let value = adjustments.get(*key).or_else(|| fallback.get(*key));
+        hash_canonical(value.unwrap_or(&Value::Null), &mut hasher);
+    }
+    hasher.finalize().to_hex()[..16].to_string()
+}
+
+const STAMP_GEOMETRY_SEPARATOR: char = '.';
+
+fn stamp_with_geometry(source_id: &str, geometry: &str) -> String {
+    format!("{source_id}{STAMP_GEOMETRY_SEPARATOR}{geometry}")
+}
+
+pub fn mask_stamp(source_id: &str, adjustments: &Value) -> String {
+    stamp_with_geometry(source_id, &geometry_fingerprint(adjustments, &Value::Null))
+}
+
+// Pins results stamped with only the source id to the geometry currently in `adjustments`, so
+// an edit applied afterwards that changes the geometry marks them stale.
+pub fn upgrade_legacy_mask_stamps(adjustments: &mut Value, source_path: &Path) {
+    let has_legacy_stamps = ai_sub_masks(adjustments).any(|(_, sub_mask)| {
+        sub_mask["parameters"][AI_SOURCE_KEY]
+            .as_str()
+            .is_some_and(|stamp| !stamp.contains(STAMP_GEOMETRY_SEPARATOR))
+    });
+    if !has_legacy_stamps {
+        return;
+    }
+    let Some(source_id) = source_id(source_path) else {
+        return;
+    };
+    let current = mask_stamp(&source_id, adjustments);
+    for (_, sub_mask) in ai_sub_masks_mut(adjustments) {
+        let params = &mut sub_mask["parameters"];
+        if params[AI_SOURCE_KEY].as_str() == Some(source_id.as_str()) {
+            params[AI_SOURCE_KEY] = json!(current);
+        }
+    }
+}
+
+// Mask results are stamped with the source file and the geometry they were generated on, so
+// changing lens correction or perspective makes them stale. Stamps from before the geometry
+// was part of the stamp (just the source id) stay valid until the geometry changes.
+struct MaskStamp<'a> {
+    current: String,
+    legacy: Option<&'a str>,
+}
+
+impl<'a> MaskStamp<'a> {
+    fn for_adjustments(source_id: &'a str, adjustments: &Value) -> Self {
+        Self {
+            current: mask_stamp(source_id, adjustments),
+            legacy: Some(source_id),
+        }
+    }
+
+    fn accepts(&self, stamp: &str) -> bool {
+        stamp == self.current || self.legacy == Some(stamp)
+    }
+}
+
+fn is_mask_valid_for(params: &Value, stamp: &MaskStamp, trust_unstamped: bool) -> bool {
     mask_data(params).is_some()
         && match params.get(AI_SOURCE_KEY).and_then(Value::as_str) {
-            Some(stamp) => stamp == source_id,
-            None => trust_unstamped,
+            Some(result_stamp) => stamp.accepts(result_stamp),
+            None => trust_unstamped && stamp.legacy.is_some(),
         }
 }
 
@@ -202,8 +310,8 @@ fn has_generation_inputs(kind: MaskKind, params: &Value) -> bool {
     }
 }
 
-fn needs_mask_generation(kind: MaskKind, params: &Value, source_id: &str) -> bool {
-    !is_mask_valid_for(params, source_id, true) && has_generation_inputs(kind, params)
+fn needs_mask_generation(kind: MaskKind, params: &Value, stamp: &MaskStamp) -> bool {
+    !is_mask_valid_for(params, stamp, true) && has_generation_inputs(kind, params)
 }
 
 fn is_regeneration_target(
@@ -300,6 +408,7 @@ fn plan(adjustments: &Value, path: &str, source_id: &str) -> Vec<Job> {
         }
     }
 
+    let stamp = MaskStamp::for_adjustments(source_id, adjustments);
     let containers = adjustments
         .get("masks")
         .and_then(Value::as_array)
@@ -314,7 +423,7 @@ fn plan(adjustments: &Value, path: &str, source_id: &str) -> Vec<Job> {
             ) else {
                 continue;
             };
-            if needs_mask_generation(kind, &sub_mask["parameters"], source_id) {
+            if needs_mask_generation(kind, &sub_mask["parameters"], &stamp) {
                 jobs.push(Job::Mask {
                     sub_mask_id: id.to_string(),
                     kind,
@@ -398,6 +507,13 @@ pub fn reconcile_ai_results(
     source_id: &str,
     trust_unstamped: bool,
 ) -> bool {
+    let geometry = geometry_fingerprint(incoming, existing);
+    let geometry_unchanged =
+        existing.is_null() || geometry == geometry_fingerprint(existing, &Value::Null);
+    let stamp = MaskStamp {
+        current: stamp_with_geometry(source_id, &geometry),
+        legacy: geometry_unchanged.then_some(source_id),
+    };
     let existing_sub_masks: HashMap<&str, (MaskKind, &Value)> = ai_sub_masks(existing)
         .filter_map(|(kind, sub_mask)| {
             Some((sub_mask_id(sub_mask)?, (kind, &sub_mask["parameters"])))
@@ -408,14 +524,14 @@ pub fn reconcile_ai_results(
     for (kind, sub_mask) in ai_sub_masks_mut(incoming) {
         let existing = sub_mask_id(sub_mask).and_then(|id| existing_sub_masks.get(id));
         let params = &mut sub_mask["parameters"];
-        if is_mask_valid_for(params, source_id, trust_unstamped) {
-            params[AI_SOURCE_KEY] = json!(source_id);
+        if is_mask_valid_for(params, &stamp, trust_unstamped) {
+            params[AI_SOURCE_KEY] = json!(stamp.current);
             continue;
         }
 
         let carried_over = existing.filter(|(existing_kind, existing)| {
             *existing_kind == kind
-                && is_mask_valid_for(existing, source_id, true)
+                && is_mask_valid_for(existing, &stamp, true)
                 && match kind {
                     MaskKind::Subject => same_subject_box(params, existing),
                     MaskKind::Text => text_prompt(params) == text_prompt(existing),
@@ -426,7 +542,7 @@ pub fn reconcile_ai_results(
         match carried_over {
             Some((_, existing)) => {
                 copy_mask_result(kind, params, existing);
-                params[AI_SOURCE_KEY] = json!(source_id);
+                params[AI_SOURCE_KEY] = json!(stamp.current);
             }
             None if mask_data(params).is_some() => {
                 strip_mask_result(params);
@@ -1111,7 +1227,7 @@ fn generate_mask(
     ))
     .map_err(|e| e.to_string())?;
     let transform = MaskTransform::from_adjustments(adjustments);
-    let ai_source = Some(source_id.to_string());
+    let ai_source = Some(mask_stamp(source_id, adjustments));
     let cache_key = commands::ai_cache_key(
         &parse_virtual_path(path).0.to_string_lossy(),
         &geometry_adjustments(adjustments),
@@ -1166,6 +1282,12 @@ fn generate_mask(
             .and_then(commands::to_json)
         }
         MaskKind::Subject => {
+            // The box was drawn on the image as it was oriented back then, so it is mapped
+            // back through that transform rather than the image's current one.
+            let transform = match original.get("orientationSteps") {
+                Some(_) => MaskTransform::from_adjustments(&original),
+                None => transform,
+            };
             let (width, height) = transform.box_space(warped_image.dimensions());
             let [start_x, start_y, end_x, end_y] =
                 scaled_subject_box(&original, Some((width as f64, height as f64)))
@@ -1219,12 +1341,13 @@ fn apply_results(
         }
     }
 
+    let stamp = MaskStamp::for_adjustments(source_id, adjustments);
     for (kind, sub_mask) in ai_sub_masks_mut(adjustments) {
         let Some(id) = sub_mask_id(sub_mask).map(str::to_string) else {
             continue;
         };
         if let Some((original, result)) = results.sub_masks.get(&id)
-            && !is_mask_valid_for(&sub_mask["parameters"], source_id, true)
+            && !is_mask_valid_for(&sub_mask["parameters"], &stamp, true)
             && same_mask_inputs(&sub_mask["parameters"], original)
         {
             copy_mask_result(kind, &mut sub_mask["parameters"], result);
@@ -1491,5 +1614,115 @@ mod tests {
             params(&adjustments, "sky")["maskDataBase64"],
             json!("data:image/png;base64,AAAA")
         );
+    }
+
+    fn with_lens_distortion(mut adjustments: Value, amount: Value) -> Value {
+        adjustments["lensDistortionAmount"] = amount;
+        adjustments
+    }
+
+    #[test]
+    fn geometry_fingerprint_only_tracks_lens_and_perspective_values() {
+        let fingerprint = |adjustments: Value| geometry_fingerprint(&adjustments, &Value::Null);
+        let base = fingerprint(json!({ "lensDistortionAmount": 100, "transformScale": 100 }));
+
+        assert_eq!(
+            base,
+            fingerprint(json!({
+                "lensDistortionAmount": 100.0,
+                "transformScale": 100.0,
+                "lensMaker": null,
+                "exposure": 1.5,
+                "rotation": 12.0,
+            }))
+        );
+        assert_ne!(
+            base,
+            fingerprint(json!({ "lensDistortionAmount": 50, "transformScale": 100 }))
+        );
+        assert_eq!(
+            base,
+            geometry_fingerprint(
+                &json!({ "lensDistortionAmount": 100 }),
+                &json!({ "transformScale": 100, "lensDistortionAmount": 50 }),
+            )
+        );
+    }
+
+    #[test]
+    fn saving_with_the_same_geometry_keeps_masks_and_upgrades_old_stamps() {
+        let existing = with_lens_distortion(adjustments(), json!(100));
+        let mut incoming = existing.clone();
+        incoming["exposure"] = json!(0.5);
+
+        assert!(!reconcile_ai_results(
+            &mut incoming,
+            &existing,
+            SOURCE,
+            true
+        ));
+        assert_eq!(
+            params(&incoming, "sky")["aiSource"],
+            json!(mask_stamp(SOURCE, &incoming))
+        );
+        assert_eq!(
+            params(&incoming, "legacy")["aiSource"],
+            json!(mask_stamp(SOURCE, &incoming))
+        );
+        assert!(mask_jobs(&incoming).is_empty());
+    }
+
+    #[test]
+    fn changing_lens_correction_regenerates_ai_masks() {
+        let mut existing = with_lens_distortion(adjustments(), json!(100));
+        reconcile_ai_results(&mut existing, &Value::Null, SOURCE, true);
+        let mut incoming = with_lens_distortion(existing.clone(), json!(50));
+
+        assert!(reconcile_ai_results(&mut incoming, &existing, SOURCE, true));
+        assert_eq!(mask_jobs(&incoming), ["sky", "subject", "text", "legacy"]);
+        let subject = params(&incoming, "subject");
+        assert!(subject.get("maskDataBase64").is_none());
+        assert_eq!(subject["startX"], json!(1.0));
+    }
+
+    #[test]
+    fn old_stamps_are_regenerated_when_the_geometry_changes() {
+        let existing = with_lens_distortion(adjustments(), json!(100));
+        let mut incoming = with_lens_distortion(existing.clone(), json!(50));
+
+        assert!(reconcile_ai_results(&mut incoming, &existing, SOURCE, true));
+        assert_eq!(mask_jobs(&incoming), ["sky", "subject", "text", "legacy"]);
+    }
+
+    #[test]
+    fn batch_edits_pin_old_stamps_to_the_geometry_before_the_edit() {
+        let dir = std::env::temp_dir().join(format!("rapidraw-jobs-test-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let photo = dir.join("photo.raw");
+        fs::write(&photo, b"raw bytes").unwrap();
+        let photo_id = source_id(&photo).unwrap();
+
+        let mut adjustments = with_lens_distortion(adjustments(), json!(100));
+        for (_, sub_mask) in ai_sub_masks_mut(&mut adjustments) {
+            if sub_mask["parameters"][AI_SOURCE_KEY] == SOURCE {
+                sub_mask["parameters"][AI_SOURCE_KEY] = json!(photo_id);
+            }
+        }
+        upgrade_legacy_mask_stamps(&mut adjustments, &photo);
+        assert_eq!(
+            params(&adjustments, "sky")[AI_SOURCE_KEY],
+            json!(mask_stamp(&photo_id, &adjustments))
+        );
+
+        adjustments["lensDistortionAmount"] = json!(50);
+        let jobs: Vec<String> = plan(&adjustments, "photo.raw", &photo_id)
+            .into_iter()
+            .filter_map(|job| match job {
+                Job::Mask { sub_mask_id, .. } => Some(sub_mask_id),
+                _ => None,
+            })
+            .collect();
+        fs::remove_dir_all(&dir).ok();
+        assert_eq!(jobs, ["sky", "subject", "text"]);
     }
 }

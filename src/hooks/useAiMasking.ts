@@ -29,6 +29,7 @@ const getTransformAdjustments = (adj: Adjustments) => ({
   lensDistortionEnabled: adj.lensDistortionEnabled,
   lensTcaEnabled: adj.lensTcaEnabled,
   lensVignetteEnabled: adj.lensVignetteEnabled,
+  guidedPerspective: adj.guidedPerspective,
 });
 
 // Drops the stored results of the regenerable AI sub-masks (all of them, or only `subMaskIds`) on `paths`

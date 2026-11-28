@@ -283,6 +283,7 @@ fn update_sidecars_and_thumbnails(
     });
 
     let resolved_ai = std::sync::Mutex::new(Vec::new());
+    let new_ai_work = std::sync::Mutex::new(Vec::new());
     paths
         .par_iter()
         .for_each_with(updated_tx, |updated_tx, path| {
@@ -294,14 +295,20 @@ fn update_sidecars_and_thumbnails(
                 |metadata| {
                     had_ai_work =
                         crate::ai::jobs::needs_generation(&metadata.adjustments, &source_path);
+                    crate::ai::jobs::upgrade_legacy_mask_stamps(
+                        &mut metadata.adjustments,
+                        &source_path,
+                    );
                     update(path, &source_path, metadata)
                 },
             ) {
                 Ok(metadata) => {
-                    if had_ai_work
-                        && !crate::ai::jobs::needs_generation(&metadata.adjustments, &source_path)
-                    {
+                    let needs_ai =
+                        crate::ai::jobs::needs_generation(&metadata.adjustments, &source_path);
+                    if had_ai_work && !needs_ai {
                         resolved_ai.lock().unwrap().push(path.clone());
+                    } else if !had_ai_work && needs_ai {
+                        new_ai_work.lock().unwrap().push(path.clone());
                     }
                     if enable_xmp_sync {
                         sync_metadata_to_xmp(
@@ -319,6 +326,7 @@ fn update_sidecars_and_thumbnails(
         });
 
     crate::ai::jobs::resolve(&app_handle, &resolved_ai.into_inner().unwrap());
+    crate::ai::jobs::enqueue(&app_handle, &new_ai_work.into_inner().unwrap(), false);
 }
 
 const RAM_PER_BATCH_DECODE_BYTES: u64 = 2 * 1024 * 1024 * 1024;
