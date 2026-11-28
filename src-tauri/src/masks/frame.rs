@@ -222,6 +222,17 @@ pub fn follow_image_transform(mask_type: &str, params: &mut Value, transform: &V
     }
 }
 
+// The transform of `adjustments` without its straightening rotation, for previews that are
+// rendered unrotated and turned on screen.
+pub fn unrotated_transform(adjustments: &Value) -> Value {
+    let mut transform = json!({});
+    for key in TRANSFORM_KEYS {
+        transform[key] = adjustments.get(key).cloned().unwrap_or(Value::Null);
+    }
+    transform["rotation"] = json!(0.0);
+    transform
+}
+
 // Frames belong to one image. Masks copied to other images drop them and keep their position in
 // the display, as they always have.
 pub fn strip_mask_frames(adjustments: &mut Value) {

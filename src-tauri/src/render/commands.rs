@@ -3,6 +3,7 @@ use crate::app::state::{AppState, PreviewJob, PreviewTarget, PreviewTask};
 use crate::decode::formats::is_raw_file;
 use crate::decode::image_loader::prepare_base_image;
 use crate::library::sidecars::parse_virtual_path;
+use crate::masks::frame::unrotated_transform;
 use crate::masks::generation::{
     MaskDefinition, build_warped_image_for_masks, generate_mask_bitmap,
     get_cached_or_generate_masks,
@@ -352,7 +353,12 @@ pub async fn generate_uncropped_preview(
         );
         let (preview_width, preview_height) = source.size();
 
-        let mask_definitions = MaskDefinition::all_from_adjustments(&adjustments_clone);
+        // The crop view turns this unrotated preview on screen, so its masks are drawn unrotated
+        // too.
+        let mask_definitions = MaskDefinition::all_shown_with(
+            &adjustments_clone,
+            &unrotated_transform(&adjustments_clone),
+        );
 
         let mask_bitmaps = get_cached_or_generate_masks(
             &state,
